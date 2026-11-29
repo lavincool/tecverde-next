@@ -27,7 +27,7 @@ Run `bun run format` to apply formatting. Use `bun run start` to serve a complet
 
 1. Run `mkdir -p .data` and start `turso dev --db-file .data/local.db --port 3180`.
 2. Set `TURSO_DATABASE_URL` to `http://127.0.0.1:3180` in `.env.local`. Generate separate values for `BETTER_AUTH_SECRET` and `HASH_SECRET` with `openssl rand -hex 32`.
-3. Run `bun run db:migrate` and `bun run db:seed`. The catalog seeds contain placeholders until the campus approves the real list.
+3. Run `bun run db:migrate` and `bun run db:seed`. The catalog seeds propose typical campus zones until the campus approves the real list.
 4. Run `bun run staff:bootstrap person@example.com` and open the one-time URL. Sign in with the new password, then configure TOTP in the staff settings. Save the recovery codes when they appear.
 
 Use `bun run db:generate --name=<name>` to generate a migration and review the SQL before committing it. `bun run db:studio` opens Drizzle Studio. To recreate the local database from its migrations and seed data, stop Turso dev and run `bun run db:reset:local --confirm`.

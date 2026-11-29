@@ -35,4 +35,18 @@ export const media = {
     afterPhoto: (index: number) => `Foto ${index} después de la reparación`,
     petPhoto: (name: string, index: number) => `${name}, foto ${index}`,
   },
+  stock: {
+    alt: {
+      campus: "Camino arbolado de un campus universitario con estudiantes caminando",
+      reporting: "Estudiante con mochila revisando su celular",
+      maintenance: "Técnico de mantenimiento con casco trabajando con sus herramientas",
+      tracking: "Persona sonriendo mientras mira su celular",
+      dog: "Perro pequeño café con blanco echado en el suelo",
+      cat: "Gato naranja con blanco sentado en la banqueta",
+      kitten: "Gatito atigrado naranja caminando entre el pasto",
+    },
+    creditsTitle: "Créditos de las fotos",
+    creditsNote:
+      "Las fotografías son ilustrativas, no fueron tomadas en el campus y provienen de Unsplash. Autores:",
+  },
 } as const;

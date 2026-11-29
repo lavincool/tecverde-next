@@ -45,6 +45,12 @@ export const dashboard = {
     goToReports: "Abrir bandeja de reportes",
     goToAdoption: "Abrir moderación de adopción",
     goToMetrics: "Ver métricas",
+    newReports: "Reportes nuevos",
+    newReportsEmpty: "No hay reportes nuevos por revisar. ¡Todo al día!",
+    seeInbox: "Ver toda la bandeja",
+    adoptionTitle: "Adopción",
+    pendingPosts: "Publicaciones por revisar",
+    openRequests: "Solicitudes abiertas",
   },
   reports: {
     title: "Bandeja de reportes",
@@ -65,6 +71,8 @@ export const dashboard = {
     priority: "Prioridad",
     apply: "Aplicar filtros",
     clear: "Quitar filtros",
+    activeFilters: (count: number) =>
+      count === 1 ? "1 filtro activo" : `${count} filtros activos`,
     nextPage: "Ver más reportes",
     firstPage: "Volver al inicio de la lista",
     emptyTitle: "No hay reportes en esta vista",

@@ -72,6 +72,7 @@ export type PublicPetCard = {
   size: Size;
   status: PetStatus;
   areaName: string | null;
+  isFeatured: boolean;
   cover: PublicPhoto | null;
 };
 
@@ -99,6 +100,7 @@ const cardColumns = {
   size: pet.size,
   status: pet.status,
   areaName: building.shortName,
+  isFeatured: pet.isFeatured,
   coverMediaId: pet.coverMediaId,
 };
 

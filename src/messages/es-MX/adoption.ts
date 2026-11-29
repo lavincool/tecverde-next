@@ -4,6 +4,16 @@ export const adoption = {
     description: "Conoce a los animales del campus que buscan un hogar.",
     emptyTitle: "Por ahora no hay animales en adopción",
     empty: "Aquí aparecerán los perfiles aprobados para adopción.",
+    emptyCallout:
+      "¿Conoces a un perro o gato del campus que necesita hogar? Publica su perfil con fotos y su historia; el equipo de moderación lo revisa antes de mostrarlo aquí.",
+    how: {
+      title: "¿Cómo funciona la adopción?",
+      steps: [
+        "Conoce a los animales del campus y elige al que te gustaría adoptar.",
+        "Toca «Quiero adoptar», llena la solicitud y confirma tu correo.",
+        "Quien lo publicó y el equipo de moderación revisan tu solicitud y te contactan.",
+      ],
+    },
     filteredEmptyTitle: "No hay animales con estos filtros",
     filteredEmpty: "Prueba con otros filtros o quítalos para ver a todos.",
     filters: "Filtrar",
@@ -33,7 +43,7 @@ export const adoption = {
     description: "Animales del campus que ya encontraron hogar.",
     emptyTitle: "Aún no hay historias de adopción",
     empty: "Aquí compartiremos las historias de los animales que encontraron hogar.",
-    adoptedOn: "Adoptado el",
+    adoptedOn: (date: string) => `Adoptado el ${date}`,
     seeAll: "Ver todas las historias",
   },
   detail: {

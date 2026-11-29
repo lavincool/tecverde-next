@@ -2,6 +2,7 @@ import { LogIn } from "lucide-react";
 import Link from "next/link";
 
 import { Brand } from "@/components/layout/brand";
+import { PublicFooter } from "@/components/layout/public-footer";
 import { PublicNavigation } from "@/components/layout/public-navigation";
 import { navForward } from "@/lib/navigation";
 import { common, nav } from "@/messages/es-MX";
@@ -27,9 +28,12 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
       </header>
       <div className="public-shell">
         <PublicNavigation />
-        <main id="main-content" tabIndex={-1} className="public-content">
-          {children}
-        </main>
+        <div className="public-column">
+          <main id="main-content" tabIndex={-1} className="public-content">
+            {children}
+          </main>
+          <PublicFooter />
+        </div>
       </div>
     </>
   );

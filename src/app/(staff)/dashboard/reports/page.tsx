@@ -1,4 +1,4 @@
-import { Download } from "lucide-react";
+import { ChevronDown, Download, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -39,6 +39,9 @@ function inboxHref(filters: Partial<InboxFilters>): Route {
 async function Inbox({ searchParams }: PageProps<"/dashboard/reports">) {
   const inbox = await getReportInbox(await searchParams).catch(handleStaffPageError);
   const { filters, catalog } = inbox;
+  const activeFilters = [filters.category, filters.building, filters.priority].filter(
+    Boolean,
+  ).length;
   const baseFilters = {
     tab: filters.tab,
     category: filters.category,
@@ -70,50 +73,62 @@ async function Inbox({ searchParams }: PageProps<"/dashboard/reports">) {
         ))}
       </nav>
 
-      <form className="staff-panel sm:grid-cols-4 sm:items-end" method="get">
-        <input type="hidden" name="tab" value={filters.tab} />
-        <label className="staff-field">
-          {copy.category}
-          <select className="staff-input" name="category" defaultValue={filters.category ?? ""}>
-            <option value="">{copy.allCategories}</option>
-            {catalog.categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="staff-field">
-          {copy.building}
-          <select className="staff-input" name="building" defaultValue={filters.building ?? ""}>
-            <option value="">{copy.allBuildings}</option>
-            {catalog.buildings.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="staff-field">
-          {copy.priority}
-          <select className="staff-input" name="priority" defaultValue={filters.priority ?? ""}>
-            <option value="">{copy.allPriorities}</option>
-            {reportPriorities.map((priority) => (
-              <option key={priority} value={priority}>
-                {reportPriorityLabels[priority]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="flex flex-wrap gap-2">
-          <button className="button button--primary" type="submit">
-            {copy.apply}
-          </button>
-          <Link className="button button--ghost" href={inboxHref({ tab: filters.tab })}>
-            {copy.clear}
-          </Link>
-        </div>
-      </form>
+      <details className="filter-panel" open={activeFilters > 0}>
+        <summary>
+          <SlidersHorizontal aria-hidden="true" size={18} strokeWidth={1.8} />
+          <span>{copy.filters}</span>
+          {activeFilters > 0 && (
+            <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
+              {copy.activeFilters(activeFilters)}
+            </span>
+          )}
+          <ChevronDown aria-hidden="true" className="filter-panel-chevron" size={18} />
+        </summary>
+        <form className="filter-panel-body grid gap-4 sm:grid-cols-4 sm:items-end" method="get">
+          <input type="hidden" name="tab" value={filters.tab} />
+          <label className="staff-field">
+            {copy.category}
+            <select className="staff-input" name="category" defaultValue={filters.category ?? ""}>
+              <option value="">{copy.allCategories}</option>
+              {catalog.categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="staff-field">
+            {copy.building}
+            <select className="staff-input" name="building" defaultValue={filters.building ?? ""}>
+              <option value="">{copy.allBuildings}</option>
+              {catalog.buildings.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="staff-field">
+            {copy.priority}
+            <select className="staff-input" name="priority" defaultValue={filters.priority ?? ""}>
+              <option value="">{copy.allPriorities}</option>
+              {reportPriorities.map((priority) => (
+                <option key={priority} value={priority}>
+                  {reportPriorityLabels[priority]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <button className="button button--primary" type="submit">
+              {copy.apply}
+            </button>
+            <Link className="button button--ghost" href={inboxHref({ tab: filters.tab })}>
+              {copy.clear}
+            </Link>
+          </div>
+        </form>
+      </details>
 
       {inbox.reports.length === 0 ? (
         <EmptyState title={copy.emptyTitle} description={copy.empty} />
