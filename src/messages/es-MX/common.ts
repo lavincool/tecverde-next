@@ -9,12 +9,89 @@ export const common = {
   home: {
     title: "Cuidemos nuestro campus",
     description:
-      "Reporta problemas en el campus o ayuda a encontrarles hogar a los animales que viven aquí.",
+      "Avisa a mantenimiento de una falla en el campus en un minuto, o ayuda a que los animales que viven aquí encuentren hogar.",
+    trustLabel: "Así de fácil",
+    trust: {
+      noAccount: "Sin crear cuenta",
+      anonymous: "Anónimo si lo prefieres",
+      quick: "Listo en un minuto",
+    },
     report: "Reportar un problema",
     adopt: "Adoptar un animal",
     quickTitle: "Reporte rápido",
-    quickDescription: "Elige el tipo de problema y te llevamos directo al formulario.",
+    quickDescription: "Toca el tipo de problema y te llevamos directo al formulario.",
+    quickOther: {
+      label: "Otro problema",
+      hint: "Luminarias, mobiliario, áreas verdes y más",
+    },
     mine: "¿Ya enviaste un reporte? Consulta su estado",
+    how: {
+      title: "¿Cómo funciona?",
+      description: "Sin registros ni trámites. Así llega tu reporte a quien puede resolverlo.",
+      steps: [
+        {
+          title: "Cuéntanos qué pasa",
+          body: "Elige el problema y el edificio, y agrega una referencia del lugar. Si puedes, sube una foto.",
+        },
+        {
+          title: "Mantenimiento lo atiende",
+          body: "El equipo recibe tu reporte al momento, le asigna prioridad y lo canaliza con la persona responsable.",
+        },
+        {
+          title: "Sigue el avance",
+          body: "Consulta el estado en «Mis reportes» desde este dispositivo. Si dejas tu correo, te avisamos cuando cambie.",
+        },
+      ],
+    },
+    adoptCallout: {
+      title: "Ayúdalos a encontrar hogar",
+      description:
+        "En el campus viven perros y gatos que buscan familia. Conoce a los que están en adopción o publica el perfil de uno que lo necesite; el equipo de moderación revisa cada publicación.",
+      browse: "Ver animales",
+      post: "Publicar un animal",
+    },
+    postPet: "¿Conoces a un animal del campus que necesita hogar? Publícalo",
+    faq: {
+      title: "Preguntas frecuentes",
+      items: [
+        {
+          question: "¿Necesito crear una cuenta?",
+          answer:
+            "No. Cualquier persona puede reportar un problema o solicitar una adopción sin registrarse. Las cuentas son solo para el personal del campus.",
+        },
+        {
+          question: "¿Mi reporte es anónimo?",
+          answer:
+            "Sí, a menos que decidas dejar tu nombre o correo. Esos datos solo los ve el personal autorizado y nunca se publican.",
+        },
+        {
+          question: "¿Cómo sé si ya atendieron mi reporte?",
+          answer:
+            "Abre «Mis reportes» desde el mismo dispositivo o usa el enlace privado que te damos al enviarlo. Si dejaste tu correo y lo confirmaste, te avisamos cuando cambie el estado.",
+        },
+        {
+          question: "Alguien ya reportó el mismo problema, ¿qué hago?",
+          answer:
+            "Al elegir el problema y el edificio te mostramos los reportes abiertos parecidos. Toca «Yo también» para sumarte en lugar de enviar uno nuevo; así mantenimiento sabe que afecta a más personas.",
+        },
+        {
+          question: "¿Cómo adopto a un animal?",
+          answer:
+            "Elige un animal en la galería y toca «Quiero adoptar». Después de confirmar tu correo, la persona que lo publicó y el equipo de moderación reciben tu solicitud y te contactan.",
+        },
+        {
+          question: "¿Puedo reportar una emergencia?",
+          answer:
+            "No. TecVerde es para fallas de mantenimiento y limpieza. Si alguien está en riesgo, avisa de inmediato a seguridad del campus.",
+        },
+      ],
+    },
+  },
+  footer: {
+    label: "Enlaces del pie de página",
+    tagline: "Hecho para la comunidad del Tec campus Matamoros.",
+    privacy: "Aviso de privacidad",
+    staff: "Acceso del personal",
   },
   verify: {
     title: "Confirma tu correo",

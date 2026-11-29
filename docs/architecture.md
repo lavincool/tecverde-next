@@ -20,6 +20,10 @@ Posters and QR codes use short paths on the production domain, such as `tecverde
 
 `src/lib/short-links.ts` holds the paths and `src/features/reports/topics.ts` maps each topic to category slugs. Topics match the active catalog by slug, so renaming a category keeps its link working, while changing or deactivating its slug makes the link fall back to the full category list. The admin catalog page lists the slugs each link depends on. A migration adds the `air-conditioning` category to catalogs that already have categories.
 
+## Illustrative photos
+
+Public pages use a few stock photos from Unsplash, listed in `src/lib/stock-photos.ts` with their authors. `StockImage` loads them straight from the Unsplash CDN with a custom `next/image` loader, so they skip the Next.js optimizer; the content security policy allows `images.unsplash.com` for this. The footer credits the authors and says the photos were not taken on campus. To use a real campus photo, replace the entry's `src` and adjust the loader if the new host does not resize images.
+
 ## Operations
 
 - [Deployment](deployment.md): environments, variables, schedules and CI.

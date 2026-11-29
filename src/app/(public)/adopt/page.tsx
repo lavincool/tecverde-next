@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { SkeletonCard } from "@/components/feedback/skeleton-card";
 import { PageHeader } from "@/components/ui/page-header";
+import { PhotoCallout } from "@/components/ui/photo-callout";
 import { PetCard } from "@/features/adoption/components/pet-card";
 import { ageGroups, sexes, sizes, species } from "@/features/adoption/enums";
 import { getCampusAreas, getGallery, parseGalleryFilters } from "@/features/adoption/queries";
@@ -60,6 +61,17 @@ async function Gallery({ searchParams }: PageProps<"/adopt">) {
   const activeFilters = Object.values(filters).filter(Boolean).length;
   const filtered = activeFilters > 0;
   const options = { area: areas.map((area) => ({ value: area.id, label: area.name })) };
+
+  if (pets.length === 0 && !filtered) {
+    return (
+      <PhotoCallout description={copy.emptyCallout} photo="cat" title={copy.emptyTitle}>
+        <Link className="button button--primary" href="/adopt/new" transitionTypes={navForward}>
+          <Plus aria-hidden="true" size={16} />
+          {copy.post}
+        </Link>
+      </PhotoCallout>
+    );
+  }
 
   return (
     <>
@@ -126,9 +138,9 @@ async function Gallery({ searchParams }: PageProps<"/adopt">) {
       </details>
       {pets.length === 0 ? (
         <EmptyState
-          description={filtered ? copy.filteredEmpty : copy.empty}
+          description={copy.filteredEmpty}
           icon={PawPrint}
-          title={filtered ? copy.filteredEmptyTitle : copy.emptyTitle}
+          title={copy.filteredEmptyTitle}
         />
       ) : (
         <ul className="pet-grid">
@@ -164,6 +176,16 @@ export default function AdoptionPage(props: PageProps<"/adopt">) {
           </Link>
         </div>
       </PageHeader>
+      <section aria-labelledby="adopt-how" className="grid gap-3">
+        <h2 className="text-lg font-semibold tracking-tight" id="adopt-how">
+          {copy.how.title}
+        </h2>
+        <ol className="adopt-steps">
+          {copy.how.steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      </section>
       <Suspense fallback={loading}>
         <Gallery {...props} />
       </Suspense>

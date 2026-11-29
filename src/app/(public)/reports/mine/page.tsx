@@ -1,10 +1,11 @@
-import { ClipboardList, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { EmptyState } from "@/components/feedback/empty-state";
 import { SkeletonCard } from "@/components/feedback/skeleton-card";
 import { PageHeader } from "@/components/ui/page-header";
+import { PhotoCallout } from "@/components/ui/photo-callout";
 import { StatusChip } from "@/components/ui/status-chip";
 import { CategoryIcon } from "@/features/catalog/category-icon";
 import { PushToggle } from "@/features/notifications/components/push-toggle";
@@ -31,11 +32,16 @@ async function DeviceReportsContent() {
   }
   if (result.reports.length === 0) {
     return (
-      <EmptyState
-        title={reports.mine.emptyTitle}
+      <PhotoCallout
         description={reports.mine.empty}
-        icon={ClipboardList}
-      />
+        photo="tracking"
+        title={reports.mine.emptyTitle}
+      >
+        <Link className="button button--primary" href="/reports/new" transitionTypes={navForward}>
+          <Plus aria-hidden="true" size={16} />
+          {reports.mine.newReport}
+        </Link>
+      </PhotoCallout>
     );
   }
 

@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { eq, sql } from "drizzle-orm";
 
+import { initialBuildings } from "@/messages/es-MX/catalog";
 import { connectDatabase } from "@/server/db/connection";
 import { building, report, reportCategory, reportConfirmation } from "@/server/db/schema";
 
@@ -18,7 +19,7 @@ test("migrations and idempotent seeds enforce foreign keys, enum checks and repo
     expect(await database.select().from(building).orderBy(building.sortOrder)).toEqual(
       firstCatalog,
     );
-    expect(firstCatalog).toHaveLength(5);
+    expect(firstCatalog).toHaveLength(initialBuildings.length);
 
     const [category] = await database
       .select()

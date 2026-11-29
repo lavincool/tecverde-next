@@ -1,4 +1,4 @@
-import { PawPrint } from "lucide-react";
+import { PawPrint, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
@@ -29,6 +29,12 @@ export function PetCard({ pet, priority = false }: { pet: PublicPetCard; priorit
     <Link className="pet-card" href={`/adopt/${pet.slug}`} transitionTypes={navForward}>
       <ViewTransition name={`pet-${pet.id}`}>
         <span className="pet-card-media" style={styles.placeholder}>
+          {pet.isFeatured && pet.status !== "adopted" && (
+            <span className="pet-card-badge">
+              <Star aria-hidden="true" size={12} strokeWidth={2.4} />
+              {adoption.gallery.featured}
+            </span>
+          )}
           {src && cover ? (
             <Image
               alt=""

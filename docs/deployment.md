@@ -53,6 +53,6 @@ Vercel Schedules is in beta. If it is unavailable for the account, replace `sche
 3. Lock the Turnstile production keys to the production hostname.
 4. Restrict R2 CORS to the production origin.
 5. Deploy `main`, then run `bun run staff:bootstrap <email>` against production and complete TOTP enrollment for the first admin.
-6. Replace the placeholder buildings and categories with the catalog approved by the campus.
+6. Review the proposed zones and categories in `src/messages/es-MX/catalog.ts` with the campus. Apply the approved list with `bun run db:seed` or from the admin catalog page, and deactivate zones the campus does not use.
 7. Trigger each schedule once from the Vercel dashboard and check the function logs.
 8. Run the smoke test in the [runbook](runbook.md), then tag the release.

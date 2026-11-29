@@ -1,22 +1,47 @@
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { SkeletonCard } from "@/components/feedback/skeleton-card";
 import { Brand } from "@/components/layout/brand";
+import { StaffNavigation } from "@/components/layout/staff-navigation";
 import { SignOut } from "@/features/staff/components/sign-out";
 import { common, dashboard } from "@/messages/es-MX";
 import { staffRoleLabels } from "@/messages/es-MX/enums";
 import { requireStaffPage } from "@/server/auth/guards";
 import { hasStaffPermission } from "@/server/auth/permissions";
 
+import type { StaffNavigationLink } from "@/components/layout/staff-navigation";
+import type { StaffRole } from "@/features/staff/enums";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
+function staffLinks(role: StaffRole, twoFactorEnabled: boolean): StaffNavigationLink[] {
+  const links: StaffNavigationLink[] = [];
+  const enrollmentRequired = role === "admin" && !twoFactorEnabled;
+  if (!enrollmentRequired) {
+    links.push({ href: "/dashboard", label: dashboard.nav.home, icon: "home" });
+    if (hasStaffPermission(role, { report: ["read"] })) {
+      links.push({ href: "/dashboard/reports", label: dashboard.nav.reports, icon: "reports" });
+    }
+    if (hasStaffPermission(role, { pet: ["moderate"] })) {
+      links.push({ href: "/dashboard/adoption", label: dashboard.nav.adoption, icon: "adoption" });
+    }
+    if (hasStaffPermission(role, { metrics: ["read"] })) {
+      links.push({ href: "/dashboard/metrics", label: dashboard.nav.metrics, icon: "metrics" });
+    }
+  }
+  if (role === "admin" && twoFactorEnabled) {
+    links.push({ href: "/dashboard/catalog", label: dashboard.nav.catalog, icon: "catalog" });
+    links.push({ href: "/dashboard/staff", label: dashboard.nav.staff, icon: "staff" });
+  }
+  links.push({ href: "/dashboard/settings", label: dashboard.nav.settings, icon: "settings" });
+  return links;
+}
+
 async function DashboardFrame({ children }: { children: ReactNode }) {
   const staff = await requireStaffPage(undefined, true);
-  const enrollmentRequired = staff.role === "admin" && !staff.twoFactorEnabled;
+  const links = staffLinks(staff.role, staff.twoFactorEnabled);
 
   return (
     <>
@@ -29,41 +54,7 @@ async function DashboardFrame({ children }: { children: ReactNode }) {
         <SignOut />
       </header>
       <div className="staff-shell">
-        <nav className="staff-nav" aria-label={dashboard.nav.label}>
-          {!enrollmentRequired && (
-            <Link className="staff-nav-link" href="/dashboard">
-              {dashboard.nav.home}
-            </Link>
-          )}
-          {!enrollmentRequired && hasStaffPermission(staff.role, { report: ["read"] }) && (
-            <Link className="staff-nav-link" href="/dashboard/reports">
-              {dashboard.nav.reports}
-            </Link>
-          )}
-          {!enrollmentRequired && hasStaffPermission(staff.role, { pet: ["moderate"] }) && (
-            <Link className="staff-nav-link" href="/dashboard/adoption">
-              {dashboard.nav.adoption}
-            </Link>
-          )}
-          {!enrollmentRequired && hasStaffPermission(staff.role, { metrics: ["read"] }) && (
-            <Link className="staff-nav-link" href="/dashboard/metrics">
-              {dashboard.nav.metrics}
-            </Link>
-          )}
-          {staff.role === "admin" && staff.twoFactorEnabled && (
-            <Link className="staff-nav-link" href="/dashboard/catalog">
-              {dashboard.nav.catalog}
-            </Link>
-          )}
-          {staff.role === "admin" && staff.twoFactorEnabled && (
-            <Link className="staff-nav-link" href="/dashboard/staff">
-              {dashboard.nav.staff}
-            </Link>
-          )}
-          <Link className="staff-nav-link" href="/dashboard/settings">
-            {dashboard.nav.settings}
-          </Link>
-        </nav>
+        <StaffNavigation label={dashboard.nav.label} links={links} />
         <main id="main-content" tabIndex={-1} className="public-content">
           {children}
         </main>
