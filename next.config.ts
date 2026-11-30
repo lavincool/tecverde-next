@@ -40,7 +40,9 @@ function contentSecurityPolicy() {
     "font-src": ["'self'"],
     "connect-src": ["'self'", r2, ...(production ? [] : ["ws:"])],
     "frame-src": ["'none'"],
-    "worker-src": ["'self'"],
+    // Allow blob: workers for the on-demand client-side HEIC decoder (heic-to/csp).
+    "worker-src": ["'self'", "blob:"],
+    "child-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],

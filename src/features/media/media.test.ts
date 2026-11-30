@@ -9,11 +9,13 @@ import { isAuthorizedSchedule } from "@/server/security/schedule-auth";
 import { migrateDatabase } from "../../../scripts/db-migrate";
 import { seedCatalog } from "../../../scripts/seed";
 import { createReportRecord } from "../reports/mutations";
-import { fitWithin } from "./client/compress";
+import { fitWithin, isHeicSignature, preparePhoto } from "./client/compress";
 import {
   bucketForKind,
   buildMediaKey,
+  hasValidImageSignature,
   isAcceptableUpload,
+  isJpegSignature,
   isWebpSignature,
   MAX_MEDIA_BYTES,
 } from "./keys";
@@ -25,35 +27,141 @@ import {
 } from "./repository";
 
 describe("media keys and limits", () => {
-  test("groups keys by entity, separates buckets and keeps the webp extension", () => {
+  test("groups keys by entity, separates buckets and matches extension to content type", () => {
     const reportId = v7();
     const objectId = v7();
     expect(buildMediaKey("report_before", reportId, objectId)).toBe(
       `reports/${reportId}/${objectId}.webp`,
     );
+    expect(buildMediaKey("report_before", reportId, objectId, "image/jpeg")).toBe(
+      `reports/${reportId}/${objectId}.jpg`,
+    );
     expect(buildMediaKey("pet_gallery", reportId, objectId)).toBe(
       `pets/${reportId}/${objectId}.webp`,
+    );
+    expect(buildMediaKey("pet_gallery", reportId, objectId, "image/jpeg")).toBe(
+      `pets/${reportId}/${objectId}.jpg`,
     );
     expect(bucketForKind("pet_gallery")).toBe("public");
     expect(bucketForKind("report_before")).toBe("private");
     expect(bucketForKind("report_after")).toBe("private");
   });
 
-  test("accepts only webp files within the size limit", () => {
+  test("accepts webp and jpeg files within the size limit", () => {
     expect(isAcceptableUpload({ contentType: "image/webp", size: 200_000 })).toBe(true);
+    expect(isAcceptableUpload({ contentType: "image/jpeg", size: 200_000 })).toBe(true);
     expect(isAcceptableUpload({ contentType: "image/webp", size: MAX_MEDIA_BYTES + 1 })).toBe(
       false,
     );
-    expect(isAcceptableUpload({ contentType: "image/jpeg", size: 200_000 })).toBe(false);
+    expect(isAcceptableUpload({ contentType: "image/png", size: 200_000 })).toBe(false);
+    expect(isAcceptableUpload({ contentType: "image/heic", size: 200_000 })).toBe(false);
     expect(isAcceptableUpload({ contentType: "image/webp", size: 1.5 })).toBe(false);
   });
 
-  test("detects the RIFF WEBP signature", () => {
+  test("detects WebP, JPEG and HEIC container signatures", () => {
     const webp = new Uint8Array([0x52, 0x49, 0x46, 0x46, 1, 2, 3, 4, 0x57, 0x45, 0x42, 0x50]);
-    expect(isWebpSignature(webp)).toBe(true);
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46, 0, 1]);
     const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+    const heic = new Uint8Array([
+      0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63, 0, 0, 0, 0,
+    ]);
+    const heifCompatible = new Uint8Array([
+      0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x6d, 0x70, 0x34, 0x32, 0, 0, 0, 0, 0x6d, 0x69, 0x66,
+      0x31, 0x68, 0x65, 0x69, 0x63,
+    ]);
+
+    expect(isWebpSignature(webp)).toBe(true);
     expect(isWebpSignature(png)).toBe(false);
     expect(isWebpSignature(webp.slice(0, 8))).toBe(false);
+
+    expect(isJpegSignature(jpeg)).toBe(true);
+    expect(isJpegSignature(png)).toBe(false);
+    expect(isJpegSignature(jpeg.slice(0, 2))).toBe(false);
+
+    expect(hasValidImageSignature("image/webp", webp)).toBe(true);
+    expect(hasValidImageSignature("image/jpeg", jpeg)).toBe(true);
+    expect(hasValidImageSignature("image/webp", jpeg)).toBe(false);
+    expect(hasValidImageSignature("image/jpeg", webp)).toBe(false);
+    expect(hasValidImageSignature("image/png", png)).toBe(false);
+
+    expect(isHeicSignature(heic)).toBe(true);
+    expect(isHeicSignature(heifCompatible)).toBe(true);
+    expect(isHeicSignature(jpeg)).toBe(false);
+    expect(isHeicSignature(png)).toBe(false);
+    expect(isHeicSignature(heic.slice(0, 8))).toBe(false);
+  });
+
+  test("falls back to JPEG when canvas WebP encoding returns PNG (iOS Safari)", async () => {
+    const originalCreateImageBitmap = globalThis.createImageBitmap;
+    const originalOffscreenCanvas = globalThis.OffscreenCanvas;
+    let fillRectCalls = 0;
+
+    class SafariLikeOffscreenCanvas {
+      constructor(
+        public width: number,
+        public height: number,
+      ) {}
+
+      getContext() {
+        return {
+          fillStyle: "",
+          drawImage() {},
+          fillRect() {
+            fillRectCalls += 1;
+          },
+          getImageData() {
+            return { data: new Uint8ClampedArray([0x33, 0x66, 0x99, 0xff]) };
+          },
+        };
+      }
+
+      async convertToBlob(options?: { type?: string }) {
+        if (options?.type === "image/webp") {
+          return new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], { type: "image/png" });
+        }
+        return new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], {
+          type: options?.type ?? "image/png",
+        });
+      }
+    }
+
+    Object.defineProperty(globalThis, "createImageBitmap", {
+      configurable: true,
+      writable: true,
+      value: async () => ({
+        width: 3000,
+        height: 2000,
+        close() {},
+      }),
+    });
+    Object.defineProperty(globalThis, "OffscreenCanvas", {
+      configurable: true,
+      writable: true,
+      value: SafariLikeOffscreenCanvas,
+    });
+
+    try {
+      const prepared = await preparePhoto(
+        new File(["raw"], "IMG_0001.HEIC", { type: "image/heic" }),
+      );
+      expect(prepared.contentType).toBe("image/jpeg");
+      expect(prepared.blob.type).toBe("image/jpeg");
+      expect(prepared.width).toBe(1600);
+      expect(prepared.height).toBe(1067);
+      expect(prepared.dominantColor).toBe("#336699");
+      expect(fillRectCalls).toBe(1);
+    } finally {
+      Object.defineProperty(globalThis, "createImageBitmap", {
+        configurable: true,
+        writable: true,
+        value: originalCreateImageBitmap,
+      });
+      Object.defineProperty(globalThis, "OffscreenCanvas", {
+        configurable: true,
+        writable: true,
+        value: originalOffscreenCanvas,
+      });
+    }
   });
 
   test("scales photos to the long edge without upscaling", () => {

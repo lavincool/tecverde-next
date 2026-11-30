@@ -15,11 +15,12 @@ import {
 import {
   bucketForKind,
   buildMediaKey,
+  hasValidImageSignature,
   isAcceptableUpload,
-  isWebpSignature,
+  isSupportedMediaContentType,
   MAX_MEDIA_BYTES,
   MAX_MEDIA_DIMENSION,
-  MEDIA_CONTENT_TYPE,
+  MEDIA_CONTENT_TYPES,
   mediaLimits,
 } from "./keys";
 import { countDraftMedia, insertPendingMedia, listPendingDraftMedia } from "./repository";
@@ -36,7 +37,7 @@ export class MediaError extends Error {
 }
 
 export const uploadFileSchema = z.object({
-  contentType: z.literal(MEDIA_CONTENT_TYPE),
+  contentType: z.enum(MEDIA_CONTENT_TYPES),
   size: z.number().int().positive().max(MAX_MEDIA_BYTES),
   width: z.number().int().positive().max(MAX_MEDIA_DIMENSION),
   height: z.number().int().positive().max(MAX_MEDIA_DIMENSION),
@@ -86,7 +87,7 @@ export async function issueUploadTickets(input: {
       ...file,
       id,
       bucket,
-      key: buildMediaKey(input.kind, input.ownerId, id),
+      key: buildMediaKey(input.kind, input.ownerId, id, file.contentType),
       kind: input.kind,
       draftId: input.ownerId,
       sortOrder: existing + index,
@@ -109,17 +110,22 @@ export async function issueUploadTickets(input: {
   );
 }
 
-/** Confirms each object exists with the declared size and type and really is a WebP image. */
+/** Confirms each object exists with the declared size and type and really is WebP or JPEG. */
 export async function verifyUploadedMedia(rows: StoredMedia[]): Promise<string[]> {
   if (rows.length === 0 || !isStorageConfigured()) return [];
   const results = await Promise.all(
     rows.map(async (row) => {
       const head = await headObject(row.bucket, row.key);
-      if (!head || head.size !== row.sizeBytes || head.contentType !== MEDIA_CONTENT_TYPE) {
+      if (
+        !head ||
+        head.size !== row.sizeBytes ||
+        !isSupportedMediaContentType(row.contentType) ||
+        head.contentType !== row.contentType
+      ) {
         return undefined;
       }
       const prefix = await readObjectPrefix(row.bucket, row.key, 12).catch(() => undefined);
-      return prefix && isWebpSignature(prefix) ? row.id : undefined;
+      return prefix && hasValidImageSignature(row.contentType, prefix) ? row.id : undefined;
     }),
   );
   return results.filter((id) => id !== undefined);
