@@ -27,25 +27,19 @@ function contentSecurityPolicy() {
     ? new URL(process.env.NEXT_PUBLIC_MEDIA_BASE_URL).origin
     : "";
   const r2 = "https://*.r2.cloudflarestorage.com";
-  const turnstile = "https://challenges.cloudflare.com";
   // Illustrative stock photos load straight from the Unsplash CDN (see src/lib/stock-photos.ts).
   const stockPhotos = "https://images.unsplash.com";
   const directives = {
     "default-src": ["'self'"],
     // Next.js inlines bootstrap scripts; nonces would force every page to render dynamically.
-    "script-src": [
-      "'self'",
-      "'unsafe-inline'",
-      turnstile,
-      ...(production ? [] : ["'unsafe-eval'"]),
-    ],
+    "script-src": ["'self'", "'unsafe-inline'", ...(production ? [] : ["'unsafe-eval'"])],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", r2, "https://*.r2.dev", stockPhotos, mediaHost].filter(
       Boolean,
     ),
     "font-src": ["'self'"],
-    "connect-src": ["'self'", r2, turnstile, ...(production ? [] : ["ws:"])],
-    "frame-src": [turnstile],
+    "connect-src": ["'self'", r2, ...(production ? [] : ["ws:"])],
+    "frame-src": ["'none'"],
     "worker-src": ["'self'"],
     "manifest-src": ["'self'"],
     "object-src": ["'none'"],

@@ -18,7 +18,6 @@ export const env = createEnv({
     HASH_SECRET: secret.optional(),
     KV_REST_API_URL: z.url().optional(),
     KV_REST_API_TOKEN: z.string().min(1).optional(),
-    TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
     PUBLIC_SUBMISSIONS_ENABLED: flag.default("true"),
     EMAIL_TRANSPORT: z.enum(["resend", "console", "memory"]).optional(),
     RESEND_API_KEY: z.string().startsWith("re_").optional(),
@@ -34,13 +33,11 @@ export const env = createEnv({
   },
   client: {
     NEXT_PUBLIC_APP_URL: z.url({ protocol: /^https?$/ }).optional(),
-    NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1).optional(),
     NEXT_PUBLIC_MEDIA_BASE_URL: z.url({ protocol: /^https$/ }).optional(),
     NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string().min(1).optional(),
   },
   experimental__runtimeEnv: {
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
-    NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
     NEXT_PUBLIC_MEDIA_BASE_URL: process.env.NEXT_PUBLIC_MEDIA_BASE_URL,
     NEXT_PUBLIC_VAPID_PUBLIC_KEY: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
   },

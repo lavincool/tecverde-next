@@ -3,9 +3,6 @@ import { v7 } from "uuid";
 
 import { DRAFT_LIFETIME_MS, issueDraftToken, readDraftToken } from "./draft-token";
 import { publicSubmissionsEnabled } from "./submissions";
-import { readTurnstileConfig, verifyTurnstile } from "./turnstile";
-
-import type { Fetcher } from "./turnstile";
 
 const secret = "tx-test-draft-secret-with-no-production-access";
 
@@ -44,84 +41,6 @@ describe("draft tokens", () => {
     expect(readDraftToken(secret, `${forged}.${signature}`, expected, now)).toBeUndefined();
     expect(readDraftToken(secret, `${token}.extra`, expected, now)).toBeUndefined();
     expect(readDraftToken(secret, "", expected, now)).toBeUndefined();
-  });
-});
-
-function fakeSiteverify(body: unknown, status = 200) {
-  const calls: FormData[] = [];
-  const fetcher: Fetcher = (_, init) => {
-    if (init.body instanceof FormData) calls.push(init.body);
-    return Promise.resolve(Response.json(body, { status }));
-  };
-  return { fetcher, calls };
-}
-
-describe("turnstile", () => {
-  const config = { secretKey: "test-secret", hostnames: ["tecverde.example"], required: true };
-
-  test("accepts a successful response for the expected action and hostname", async () => {
-    const { fetcher, calls } = fakeSiteverify({
-      success: true,
-      action: "report_draft",
-      hostname: "tecverde.example",
-    });
-    expect(
-      await verifyTurnstile("token", {
-        action: "report_draft",
-        remoteIp: "1.2.3.4",
-        config,
-        fetcher,
-      }),
-    ).toBe(true);
-    expect(calls[0]?.get("secret")).toBe("test-secret");
-    expect(calls[0]?.get("response")).toBe("token");
-    expect(calls[0]?.get("remoteip")).toBe("1.2.3.4");
-  });
-
-  test("rejects failures, mismatched actions or hostnames and empty tokens", async () => {
-    const options = { action: "report_draft", config };
-    expect(
-      await verifyTurnstile("token", { ...options, ...fakeSiteverify({ success: false }) }),
-    ).toBe(false);
-    expect(
-      await verifyTurnstile("token", {
-        ...options,
-        ...fakeSiteverify({ success: true, action: "pet_draft" }),
-      }),
-    ).toBe(false);
-    expect(
-      await verifyTurnstile("token", {
-        ...options,
-        ...fakeSiteverify({ success: true, hostname: "evil.example" }),
-      }),
-    ).toBe(false);
-    expect(await verifyTurnstile("token", { ...options, ...fakeSiteverify({}, 500) })).toBe(false);
-    expect(await verifyTurnstile("", { ...options, ...fakeSiteverify({ success: true }) })).toBe(
-      false,
-    );
-  });
-
-  test("skips verification without a secret only outside production", async () => {
-    const options = { action: "report_draft" };
-    expect(
-      await verifyTurnstile("", {
-        ...options,
-        config: { ...config, secretKey: undefined, required: false },
-      }),
-    ).toBe(true);
-    expect(
-      await verifyTurnstile("", {
-        ...options,
-        config: { ...config, secretKey: undefined, required: true },
-      }),
-    ).toBe(false);
-    expect(
-      readTurnstileConfig({ VERCEL_ENV: "production", NEXT_PUBLIC_APP_URL: "https://a.example" }),
-    ).toEqual({
-      secretKey: undefined,
-      hostnames: ["a.example"],
-      required: true,
-    });
   });
 });
 

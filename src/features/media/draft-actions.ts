@@ -13,17 +13,13 @@ export type StartDraftResult =
 
 const inputSchema = z.object({
   scope: z.enum(draftScopes),
-  turnstileToken: z.string().max(2048),
 });
 
-export async function startDraft(input: {
-  scope: string;
-  turnstileToken: string;
-}): Promise<StartDraftResult> {
+export async function startDraft(input: { scope: string }): Promise<StartDraftResult> {
   const parsed = inputSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: errors.submissions.challenge_failed };
+  if (!parsed.success) return { ok: false, error: errors.submissions.invalid_draft };
   try {
-    const draft = await startDraftForDevice(parsed.data.scope, parsed.data.turnstileToken);
+    const draft = await startDraftForDevice(parsed.data.scope);
     return { ok: true, ...draft };
   } catch (error) {
     if (error instanceof DraftError) return { ok: false, error: errors.submissions[error.reason] };
