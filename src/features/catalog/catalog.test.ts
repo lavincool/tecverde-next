@@ -142,3 +142,39 @@ test("the air conditioning migration adds the category only to an existing catal
     database.$client.close();
   }
 });
+
+test("the other building migration adds the fallback zone only to an existing catalog", async () => {
+  const database = connectDatabase({ url: "file::memory:" });
+  const migration = await Bun.file(
+    new URL("../../../drizzle/20261130163740_other_building/migration.sql", import.meta.url),
+  ).text();
+  try {
+    await migrateDatabase(database);
+    // A fresh database keeps an empty catalog for the seed script or the admins to fill.
+    expect(await database.select().from(building)).toEqual([]);
+
+    await seedCatalog(database);
+    await database.delete(building).where(eq(building.slug, "other"));
+    const previousMaxOrder = Math.max(
+      ...(await database.select({ sortOrder: building.sortOrder }).from(building)).map(
+        (row) => row.sortOrder,
+      ),
+    );
+    await database.$client.executeMultiple(migration);
+    // Running it again, or after an admin created the slug, never duplicates or overwrites it.
+    await database.$client.executeMultiple(migration);
+
+    const rows = await database.select().from(building).where(eq(building.slug, "other"));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      slug: "other",
+      name: "Otro lugar",
+      shortName: "Otro lugar",
+      isActive: true,
+      sortOrder: previousMaxOrder + 1,
+    });
+    expect(z.uuidv7().safeParse(rows[0]?.id).success).toBe(true);
+  } finally {
+    database.$client.close();
+  }
+});
