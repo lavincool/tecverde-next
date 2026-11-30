@@ -1,3 +1,5 @@
+rc: ./scripts/lefthook-rc.sh
+
 commit-msg:
   piped: true
   commands:

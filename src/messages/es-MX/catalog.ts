@@ -66,4 +66,5 @@ export const initialBuildings = [
   { slug: "plaza", name: "Explanada y plaza central", shortName: "Explanada" },
   { slug: "green-areas", name: "Áreas verdes y jardines", shortName: "Áreas verdes" },
   { slug: "parking", name: "Estacionamiento", shortName: "Estacionamiento" },
+  { slug: "other", name: "Otro lugar", shortName: "Otro lugar" },
 ] as const;
