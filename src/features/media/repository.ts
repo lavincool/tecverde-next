@@ -23,6 +23,7 @@ export type StoredMedia = {
   bucket: MediaBucket;
   key: string;
   kind: MediaKind;
+  contentType: string;
   width: number;
   height: number;
   dominantColor: string;
@@ -34,6 +35,7 @@ const storedColumns = {
   bucket: media.bucket,
   key: media.key,
   kind: media.kind,
+  contentType: media.contentType,
   width: media.width,
   height: media.height,
   dominantColor: media.dominantColor,

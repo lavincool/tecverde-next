@@ -17,12 +17,20 @@ const copy = media.picker;
 
 type Item = {
   localId: string;
-  previewUrl: string;
+  previewUrl: string | undefined;
   status: "preparing" | "uploading" | "done" | "error";
   progress: number;
   mediaId?: string;
   error?: string;
 };
+
+function isLikelyHeic(file: File) {
+  return (
+    file.type.toLowerCase() === "image/heic" ||
+    file.type.toLowerCase() === "image/heif" ||
+    /\.(?:heic|heif)$/i.test(file.name)
+  );
+}
 
 type Target =
   | { scope: "report" | "pet"; draftToken: string | undefined }
@@ -45,22 +53,34 @@ export function PhotoPicker({
   const [items, setItems] = useState<Item[]>([]);
   const [error, setError] = useState<string>();
   const counter = useRef(0);
+  const previewUrls = useRef(new Set<string>());
   const ready =
     target.scope !== "report" && target.scope !== "pet" ? true : Boolean(target.draftToken);
   const busy = items.some((item) => item.status === "preparing" || item.status === "uploading");
+
+  const trackPreviewUrl = useCallback((blob: Blob) => {
+    const url = URL.createObjectURL(blob);
+    previewUrls.current.add(url);
+    return url;
+  }, []);
+
+  const releasePreviewUrl = useCallback((url: string | undefined) => {
+    if (!url) return;
+    URL.revokeObjectURL(url);
+    previewUrls.current.delete(url);
+  }, []);
 
   useEffect(() => {
     onBusyChange?.(busy);
   }, [busy, onBusyChange]);
 
-  useEffect(
-    () => () => {
-      for (const item of items) URL.revokeObjectURL(item.previewUrl);
-    },
-    // Revoke previews only when the picker unmounts.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
+  useEffect(() => {
+    const urls = previewUrls.current;
+    return () => {
+      for (const url of urls) URL.revokeObjectURL(url);
+      urls.clear();
+    };
+  }, []);
 
   function update(localId: string, patch: Partial<Item>) {
     setItems((current) =>
@@ -70,7 +90,7 @@ export function PhotoPicker({
 
   function intentFor(photos: PreparedPhoto[]): UploadIntentInput {
     const files = photos.map((photo) => ({
-      contentType: "image/webp" as const,
+      contentType: photo.contentType,
       size: photo.blob.size,
       width: photo.width,
       height: photo.height,
@@ -92,7 +112,7 @@ export function PhotoPicker({
       counter.current += 1;
       return {
         localId: `photo-${counter.current}`,
-        previewUrl: URL.createObjectURL(file),
+        previewUrl: isLikelyHeic(file) ? undefined : trackPreviewUrl(file),
         status: "preparing",
         progress: 0,
       };
@@ -105,7 +125,11 @@ export function PhotoPicker({
           const item = added[index];
           if (!item) return undefined;
           try {
-            return { item, photo: await preparePhoto(file) };
+            const photo = await preparePhoto(file);
+            const nextPreviewUrl = trackPreviewUrl(photo.blob);
+            releasePreviewUrl(item.previewUrl);
+            update(item.localId, { previewUrl: nextPreviewUrl });
+            return { item, photo };
           } catch (caught) {
             update(item.localId, {
               status: "error",
@@ -156,7 +180,7 @@ export function PhotoPicker({
   function remove(localId: string) {
     setItems((current) => {
       const item = current.find((entry) => entry.localId === localId);
-      if (item) URL.revokeObjectURL(item.previewUrl);
+      releasePreviewUrl(item?.previewUrl);
       return current.filter((entry) => entry.localId !== localId);
     });
   }
@@ -181,12 +205,14 @@ export function PhotoPicker({
               className="relative aspect-square overflow-hidden rounded-2xl border border-line bg-panel"
               key={item.localId}
             >
-              {/* oxlint-disable-next-line nextjs/no-img-element -- local object URL preview. */}
-              <img
-                alt={copy.photoAlt(index + 1)}
-                className="size-full object-cover"
-                src={item.previewUrl}
-              />
+              {item.previewUrl && (
+                /* oxlint-disable-next-line nextjs/no-img-element -- local object URL preview. */
+                <img
+                  alt={copy.photoAlt(index + 1)}
+                  className="size-full object-cover"
+                  src={item.previewUrl}
+                />
+              )}
               <span className="absolute inset-x-1 bottom-1 rounded-full bg-background/85 px-2 py-0.5 text-center text-xs">
                 {item.status === "preparing" && copy.preparing}
                 {item.status === "uploading" && copy.uploading(item.progress)}
@@ -219,7 +245,7 @@ export function PhotoPicker({
         </label>
       )}
       <input
-        accept="image/*"
+        accept="image/*,.heic,.heif"
         aria-describedby={hintId}
         className="sr-only"
         disabled={!ready || remaining <= 0}

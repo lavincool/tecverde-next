@@ -22,8 +22,7 @@ export const media = {
     rate_limited: "Has subido muchas fotos seguidas. Espera unos minutos.",
     forbidden: "No tienes permiso para subir fotos aquí.",
     expired: "Tu formulario expiró. Recarga la página para subir fotos.",
-    decode:
-      "No pudimos leer esta foto. Si es HEIC, cámbiala a JPG en tu teléfono o elige otra imagen.",
+    decode: "No pudimos leer esta foto. Intenta con otra imagen.",
     upload: "La foto no se pudo subir. Revisa tu conexión e inténtalo de nuevo.",
   },
   gallery: {
