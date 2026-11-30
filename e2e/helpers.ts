@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 
 import type { Page } from "@playwright/test";
 
-/** Waits until the anonymous draft (Turnstile test keys or no keys) has been issued. */
+/** Waits until the anonymous draft has been issued. */
 export async function waitForDraft(page: Page) {
   const draft = page.locator("input[name=draftToken]");
   await expect

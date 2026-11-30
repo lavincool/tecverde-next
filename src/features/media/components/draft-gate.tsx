@@ -1,32 +1,10 @@
 "use client";
 
-import { Turnstile } from "@marsidev/react-turnstile";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-
-import { errors } from "@/messages/es-MX/errors";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import { startDraft } from "../draft-actions";
 
-import type { TurnstileInstance } from "@marsidev/react-turnstile";
-
-const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-const copy = errors.submissions;
-const baseOptions = {
-  language: "es",
-  theme: "auto",
-  size: "flexible",
-  appearance: "interaction-only",
-} as const;
-const optionsByScope = {
-  report: { ...baseOptions, action: "report_draft" },
-  pet: { ...baseOptions, action: "pet_draft" },
-  request: { ...baseOptions, action: "request_draft" },
-} as const;
-
-/**
- * Solves Cloudflare Turnstile once and exchanges the result for a signed draft token.
- * Without a configured site key (local development) the draft is requested directly.
- */
+/** Requests a signed draft token bound to this device on mount. */
 export function DraftGate({
   scope,
   onDraft,
@@ -35,58 +13,29 @@ export function DraftGate({
   onDraft: (draft: { draftId: string; draftToken: string } | undefined) => void;
 }) {
   const [error, setError] = useState<string>();
-  const [pending, startTransition] = useTransition();
-  const widget = useRef<TurnstileInstance>(undefined);
+  const [, startTransition] = useTransition();
   const requested = useRef(false);
 
-  const exchange = useCallback(
-    (turnstileToken: string) => {
-      startTransition(async () => {
-        const result = await startDraft({ scope, turnstileToken });
-        if (result.ok) {
-          setError(undefined);
-          onDraft({ draftId: result.draftId, draftToken: result.draftToken });
-        } else {
-          setError(result.error);
-          onDraft(undefined);
-          widget.current?.reset();
-        }
-      });
-    },
-    [onDraft, scope],
-  );
-
   useEffect(() => {
-    if (siteKey || requested.current) return;
+    if (requested.current) return;
     requested.current = true;
-    exchange("");
-  }, [exchange]);
+    startTransition(async () => {
+      const result = await startDraft({ scope });
+      if (result.ok) {
+        setError(undefined);
+        onDraft({ draftId: result.draftId, draftToken: result.draftToken });
+      } else {
+        setError(result.error);
+        onDraft(undefined);
+      }
+    });
+  }, [onDraft, scope]);
 
-  const handleExpire = useCallback(() => {
-    onDraft(undefined);
-    widget.current?.reset();
-  }, [onDraft]);
-
-  const handleError = useCallback(() => {
-    setError(copy.challenge_failed);
-    onDraft(undefined);
-  }, [onDraft]);
+  if (!error) return null;
 
   return (
-    <div className="grid gap-2">
-      {siteKey && (
-        <Turnstile
-          ref={widget}
-          siteKey={siteKey}
-          options={optionsByScope[scope]}
-          onSuccess={exchange}
-          onExpire={handleExpire}
-          onError={handleError}
-        />
-      )}
-      <output aria-live="polite" className={error ? "report-error text-sm" : "text-sm text-muted"}>
-        {error ?? (pending ? copy.verifying : undefined)}
-      </output>
-    </div>
+    <output aria-live="polite" className="report-error text-sm">
+      {error}
+    </output>
   );
 }

@@ -2,16 +2,15 @@ import "server-only";
 
 import { v7 } from "uuid";
 
-import { ensureDeviceHash, getRequestIp, requireHashSecret } from "@/server/security/device";
+import { ensureDeviceHash, requireHashSecret } from "@/server/security/device";
 import { issueDraftToken, readDraftToken } from "@/server/security/draft-token";
 import { getRateLimiter } from "@/server/security/rate-limit";
 import { publicSubmissionsEnabled } from "@/server/security/submissions";
-import { verifyTurnstile } from "@/server/security/turnstile";
 
 import type { DraftPayload, DraftScope } from "@/server/security/draft-token";
 
 export class DraftError extends Error {
-  constructor(readonly reason: "disabled" | "challenge_failed" | "invalid_draft" | "rate_limited") {
+  constructor(readonly reason: "disabled" | "invalid_draft" | "rate_limited") {
     super(reason);
   }
 }
@@ -20,8 +19,8 @@ const DRAFT_START_LIMIT = 20;
 const DRAFT_START_WINDOW_SECONDS = 600;
 const DRAFT_USE_WINDOW_SECONDS = 60 * 60;
 
-/** Verifies a Turnstile solve once and exchanges it for a signed draft bound to this device. */
-export async function startDraftForDevice(scope: DraftScope, turnstileToken: string) {
+/** Issues a signed draft token bound to this device. */
+export async function startDraftForDevice(scope: DraftScope) {
   if (!publicSubmissionsEnabled()) throw new DraftError("disabled");
   const secret = requireHashSecret();
   const deviceHash = await ensureDeviceHash();
@@ -32,12 +31,6 @@ export async function startDraftForDevice(scope: DraftScope, turnstileToken: str
     DRAFT_START_WINDOW_SECONDS,
   );
   if (!limit.allowed) throw new DraftError("rate_limited");
-
-  const passed = await verifyTurnstile(turnstileToken, {
-    action: `${scope}_draft`,
-    remoteIp: await getRequestIp(),
-  });
-  if (!passed) throw new DraftError("challenge_failed");
 
   const draftId = v7();
   return { draftId, draftToken: issueDraftToken(secret, { draftId, scope, deviceHash }) };

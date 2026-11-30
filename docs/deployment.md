@@ -4,11 +4,11 @@ TecVerde deploys to Vercel from GitHub. Every pull request gets a preview deploy
 
 ## Environments
 
-| Environment | Database           | R2 buckets                                    | Email     | Turnstile                        |
-| ----------- | ------------------ | --------------------------------------------- | --------- | -------------------------------- |
-| Local       | `turso dev` file   | none, or the dev buckets                      | `console` | none                             |
-| Preview     | `tecverde-preview` | `tecverde-dev-public`, `tecverde-dev-private` | `resend`  | Cloudflare test keys             |
-| Production  | `tecverde-prod`    | `tecverde-public`, `tecverde-private`         | `resend`  | Production keys, hostname-locked |
+| Environment | Database           | R2 buckets                                    | Email     |
+| ----------- | ------------------ | --------------------------------------------- | --------- |
+| Local       | `turso dev` file   | none, or the dev buckets                      | `console` |
+| Preview     | `tecverde-preview` | `tecverde-dev-public`, `tecverde-dev-private` | `resend`  |
+| Production  | `tecverde-prod`    | `tecverde-public`, `tecverde-private`         | `resend`  |
 
 Preview deployments share one database, so migrations must follow expand and contract: add new columns and tables first, ship the code that uses them, and only then remove the old ones in a later release.
 
@@ -22,7 +22,6 @@ Set these in Vercel, scoped to the environment they belong to. `.env.example` do
 | `BETTER_AUTH_SECRET`, `HASH_SECRET`                                  | Independent random values of at least 32 characters. Rotating `HASH_SECRET` invalidates device cookies, tracking links and management links. |
 | `BETTER_AUTH_URL`, `NEXT_PUBLIC_APP_URL`                             | The HTTPS origin. Leave empty on previews to use the deployment URL.                                                                         |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN`                               | Upstash Redis for rate limits. Required on Vercel.                                                                                           |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`             | Production fails closed when the secret is missing. Use the always-pass test keys on previews so the e2e suite can run.                      |
 | `RESEND_API_KEY`, `EMAIL_FROM`                                       | `EMAIL_FROM` must use the verified Resend domain.                                                                                            |
 | `R2_*`, `NEXT_PUBLIC_MEDIA_BASE_URL`                                 | See [r2.md](r2.md).                                                                                                                          |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Generate once with `bunx web-push generate-vapid-keys`. Changing them invalidates every push subscription.                                   |
@@ -50,9 +49,8 @@ Vercel Schedules is in beta. If it is unavailable for the account, replace `sche
 
 1. Choose the domain, add it to Vercel and connect `media.<domain>` to the public R2 bucket. Update `NEXT_PUBLIC_APP_URL`, `BETTER_AUTH_URL` and `NEXT_PUBLIC_MEDIA_BASE_URL`.
 2. Verify the Resend domain (SPF, DKIM and DMARC) and send a test message to a campus Microsoft 365 inbox.
-3. Lock the Turnstile production keys to the production hostname.
-4. Restrict R2 CORS to the production origin.
-5. Deploy `main`, then run `bun run staff:bootstrap <email>` against production and complete TOTP enrollment for the first admin.
-6. Review the proposed zones and categories in `src/messages/es-MX/catalog.ts` with the campus. Apply the approved list with `bun run db:seed` or from the admin catalog page, and deactivate zones the campus does not use.
-7. Trigger each schedule once from the Vercel dashboard and check the function logs.
-8. Run the smoke test in the [runbook](runbook.md), then tag the release.
+3. Restrict R2 CORS to the production origin.
+4. Deploy `main`, then run `bun run staff:bootstrap <email>` against production and complete TOTP enrollment for the first admin.
+5. Review the proposed zones and categories in `src/messages/es-MX/catalog.ts` with the campus. Apply the approved list with `bun run db:seed` or from the admin catalog page, and deactivate zones the campus does not use.
+6. Trigger each schedule once from the Vercel dashboard and check the function logs.
+7. Run the smoke test in the [runbook](runbook.md), then tag the release.
