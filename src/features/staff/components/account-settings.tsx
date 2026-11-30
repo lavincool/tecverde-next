@@ -11,13 +11,7 @@ import { authClient } from "../auth-client";
 const copy = dashboard.settings;
 const login = dashboard.login;
 
-export function AccountSettings({
-  enabled,
-  requiredTwoFactor,
-}: {
-  enabled: boolean;
-  requiredTwoFactor: boolean;
-}) {
+export function AccountSettings({ enabled }: { enabled: boolean }) {
   const router = useRouter();
   const [setup, setSetup] = useState<{ secret: string; backupCodes: string[] }>();
   const [passwordResult, setPasswordResult] = useState<string>();
@@ -110,7 +104,6 @@ export function AccountSettings({
       </form>
       <form className="staff-panel" action={changeTwoFactor}>
         <h2 className="text-xl font-semibold">{copy.twoFactor}</h2>
-        {requiredTwoFactor && !enabled && <p className="text-sm text-muted">{copy.required}</p>}
         {enabled && <p className="text-sm text-muted">{copy.enabled}</p>}
         {setup ? (
           <>
@@ -138,25 +131,21 @@ export function AccountSettings({
             </label>
           </>
         ) : (
-          (!enabled || !requiredTwoFactor) && (
-            <label className="staff-field">
-              {copy.currentPassword}
-              <input
-                className="staff-input"
-                required
-                name="password"
-                type="password"
-                autoComplete="current-password"
-              />
-            </label>
-          )
+          <label className="staff-field">
+            {copy.currentPassword}
+            <input
+              className="staff-input"
+              required
+              name="password"
+              type="password"
+              autoComplete="current-password"
+            />
+          </label>
         )}
         <output className="text-sm text-muted">{twoFactorResult}</output>
-        {(!enabled || !requiredTwoFactor || setup) && (
-          <button className="button button--primary" disabled={busy} type="submit">
-            {busy ? copy.pending : setup ? login.verify : enabled ? copy.disable : copy.enable}
-          </button>
-        )}
+        <button className="button button--primary" disabled={busy} type="submit">
+          {busy ? copy.pending : setup ? login.verify : enabled ? copy.disable : copy.enable}
+        </button>
       </form>
     </div>
   );

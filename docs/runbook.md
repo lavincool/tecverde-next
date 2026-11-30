@@ -38,7 +38,7 @@ Practice this drill before launch and record the date here.
 
 - Invite staff from `/dashboard/staff`. Links expire after 72 hours.
 - Suspend a compromised account from the same page; its sessions stop working on the next request.
-- Admins must keep TOTP enabled. If an admin loses their authenticator and backup codes, another admin suspends the account and sends a new invite.
+- TOTP is optional but recommended for admins. If an admin loses their authenticator and backup codes, another admin suspends the account and sends a new invite.
 
 ## QR codes for buildings
 

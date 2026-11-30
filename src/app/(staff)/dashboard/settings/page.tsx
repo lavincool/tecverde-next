@@ -9,13 +9,10 @@ import { dashboard } from "@/messages/es-MX/dashboard";
 import { requireStaffPage } from "@/server/auth/guards";
 
 async function Settings() {
-  const staff = await requireStaffPage(undefined, true);
+  const staff = await requireStaffPage();
   return (
     <div className="grid gap-6">
-      <AccountSettings
-        enabled={staff.twoFactorEnabled}
-        requiredTwoFactor={staff.role === "admin"}
-      />
+      <AccountSettings enabled={staff.twoFactorEnabled} />
       <section aria-labelledby="push-settings" className="staff-panel">
         <h2 className="text-xl font-semibold" id="push-settings">
           {common.push.staffTitle}

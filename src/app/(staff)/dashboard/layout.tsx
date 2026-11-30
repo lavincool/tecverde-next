@@ -16,22 +16,20 @@ import type { ReactNode } from "react";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-function staffLinks(role: StaffRole, twoFactorEnabled: boolean): StaffNavigationLink[] {
-  const links: StaffNavigationLink[] = [];
-  const enrollmentRequired = role === "admin" && !twoFactorEnabled;
-  if (!enrollmentRequired) {
-    links.push({ href: "/dashboard", label: dashboard.nav.home, icon: "home" });
-    if (hasStaffPermission(role, { report: ["read"] })) {
-      links.push({ href: "/dashboard/reports", label: dashboard.nav.reports, icon: "reports" });
-    }
-    if (hasStaffPermission(role, { pet: ["moderate"] })) {
-      links.push({ href: "/dashboard/adoption", label: dashboard.nav.adoption, icon: "adoption" });
-    }
-    if (hasStaffPermission(role, { metrics: ["read"] })) {
-      links.push({ href: "/dashboard/metrics", label: dashboard.nav.metrics, icon: "metrics" });
-    }
+function staffLinks(role: StaffRole): StaffNavigationLink[] {
+  const links: StaffNavigationLink[] = [
+    { href: "/dashboard", label: dashboard.nav.home, icon: "home" },
+  ];
+  if (hasStaffPermission(role, { report: ["read"] })) {
+    links.push({ href: "/dashboard/reports", label: dashboard.nav.reports, icon: "reports" });
   }
-  if (role === "admin" && twoFactorEnabled) {
+  if (hasStaffPermission(role, { pet: ["moderate"] })) {
+    links.push({ href: "/dashboard/adoption", label: dashboard.nav.adoption, icon: "adoption" });
+  }
+  if (hasStaffPermission(role, { metrics: ["read"] })) {
+    links.push({ href: "/dashboard/metrics", label: dashboard.nav.metrics, icon: "metrics" });
+  }
+  if (role === "admin") {
     links.push({ href: "/dashboard/catalog", label: dashboard.nav.catalog, icon: "catalog" });
     links.push({ href: "/dashboard/staff", label: dashboard.nav.staff, icon: "staff" });
   }
@@ -40,8 +38,8 @@ function staffLinks(role: StaffRole, twoFactorEnabled: boolean): StaffNavigation
 }
 
 async function DashboardFrame({ children }: { children: ReactNode }) {
-  const staff = await requireStaffPage(undefined, true);
-  const links = staffLinks(staff.role, staff.twoFactorEnabled);
+  const staff = await requireStaffPage();
+  const links = staffLinks(staff.role);
 
   return (
     <>
