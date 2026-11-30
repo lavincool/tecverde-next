@@ -37,7 +37,7 @@ export class StaffMutationError extends Error {
 
 export async function assertStaffManager(tx: Transaction, actorId: string) {
   const [actor] = await tx.select().from(user).where(eq(user.id, actorId)).limit(1);
-  if (actor?.role !== "admin" || actor.twoFactorEnabled !== true || actor.banned) {
+  if (actor?.role !== "admin" || actor.banned) {
     throw new StaffMutationError("actor_forbidden");
   }
 }

@@ -31,15 +31,6 @@ export function LoginForm() {
           setStep("totp");
           return;
         }
-        if (
-          data?.user &&
-          "role" in data.user &&
-          data.user.role === "admin" &&
-          !data.user.twoFactorEnabled
-        ) {
-          window.location.replace("/dashboard/settings");
-          return;
-        }
       } else {
         const code = formText(form, "code").trim();
         const { error: verificationError } =

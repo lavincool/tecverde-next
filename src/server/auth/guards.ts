@@ -13,10 +13,7 @@ import { hasStaffPermission, isStaffRole } from "./permissions";
 import type { StaffPermission } from "./permissions";
 
 export class StaffAccessError extends Error {
-  constructor(
-    readonly status: 401 | 403,
-    readonly needsTwoFactor = false,
-  ) {
+  constructor(readonly status: 401 | 403) {
     super("Staff authorization failed");
   }
 }
@@ -52,12 +49,9 @@ export async function getStaffSession(requestHeaders: Headers) {
   };
 }
 
-export async function requireStaff(permission?: StaffPermission, allowEnrollment = false) {
+export async function requireStaff(permission?: StaffPermission) {
   const staff = await getStaffSession(await headers());
   if (!staff) throw new StaffAccessError(401);
-  if (staff.role === "admin" && !staff.twoFactorEnabled && !allowEnrollment) {
-    throw new StaffAccessError(403, true);
-  }
   if (permission && !hasStaffPermission(staff.role, permission)) throw new StaffAccessError(403);
   return staff;
 }
@@ -66,13 +60,12 @@ export async function requireStaff(permission?: StaffPermission, allowEnrollment
 export function handleStaffPageError(error: unknown): never {
   if (!(error instanceof StaffAccessError)) throw error;
   if (error.status === 401) redirect("/login");
-  if (error.needsTwoFactor) redirect("/dashboard/settings");
   notFound();
 }
 
-export async function requireStaffPage(permission?: StaffPermission, allowEnrollment = false) {
+export async function requireStaffPage(permission?: StaffPermission) {
   try {
-    return await requireStaff(permission, allowEnrollment);
+    return await requireStaff(permission);
   } catch (error) {
     return handleStaffPageError(error);
   }

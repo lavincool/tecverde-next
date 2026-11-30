@@ -213,7 +213,6 @@ export const dashboard = {
     updatePassword: "Actualizar contraseña",
     passwordChanged: "Se actualizó tu contraseña.",
     twoFactor: "Verificación en dos pasos",
-    required: "Activa la verificación en dos pasos para administrar TecVerde.",
     setup: "Copia la clave en tu aplicación de autenticación y escribe el código que genere.",
     enabled: "La verificación en dos pasos está activa.",
     disabled: "Se desactivó la verificación en dos pasos.",

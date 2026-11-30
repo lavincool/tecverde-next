@@ -26,7 +26,6 @@ async function StaffDirectory() {
   const { users, actor, invites, events } = await getStaffDirectory().catch((error: unknown) => {
     if (!(error instanceof StaffAccessError)) throw error;
     if (error.status === 401) redirect("/login");
-    if (error.needsTwoFactor) redirect("/dashboard/settings");
     notFound();
   });
 

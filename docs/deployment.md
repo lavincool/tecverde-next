@@ -50,7 +50,7 @@ Vercel Schedules is in beta. If it is unavailable for the account, replace `sche
 1. Choose the domain, add it to Vercel and connect `media.<domain>` to the public R2 bucket. Update `NEXT_PUBLIC_APP_URL`, `BETTER_AUTH_URL` and `NEXT_PUBLIC_MEDIA_BASE_URL`.
 2. Verify the Resend domain (SPF, DKIM and DMARC) and send a test message to a campus Microsoft 365 inbox.
 3. Restrict R2 CORS to the production origin.
-4. Deploy `main`, then run `bun run staff:bootstrap <email>` against production and complete TOTP enrollment for the first admin.
+4. Deploy `main`, then run `bun run staff:bootstrap <email>` against production. TOTP enrollment for the first admin is optional but recommended.
 5. Review the proposed zones and categories in `src/messages/es-MX/catalog.ts` with the campus. Apply the approved list with `bun run db:seed` or from the admin catalog page, and deactivate zones the campus does not use.
 6. Trigger each schedule once from the Vercel dashboard and check the function logs.
 7. Run the smoke test in the [runbook](runbook.md), then tag the release.

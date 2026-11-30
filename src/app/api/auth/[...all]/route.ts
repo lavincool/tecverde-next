@@ -27,9 +27,6 @@ export async function POST(request: Request, context: RouteContext<"/api/auth/[.
   if (["change-password", "two-factor/enable", "two-factor/disable"].includes(path)) {
     const staff = await getStaffSession(request.headers);
     if (!staff) return new Response(null, { status: 401 });
-    if (path === "two-factor/disable" && staff.role === "admin") {
-      return new Response(null, { status: 403 });
-    }
   }
   return toNextJsHandler(getAuth()).POST(request);
 }
