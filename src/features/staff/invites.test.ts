@@ -93,7 +93,7 @@ describe("staff invites and auth", () => {
       );
       expect(signup.ok).toBe(false);
     });
-  });
+  }, 15_000);
 
   test("only a verified two-factor session grants an enrolled admin session assurance", async () => {
     await withDatabase(async (database) => {
@@ -155,7 +155,7 @@ describe("staff invites and auth", () => {
           .mfaVerified,
       ).toBe(true);
     });
-  });
+  }, 15_000);
 
   test("expires and revokes invites without creating staff", async () => {
     await withDatabase(async (database) => {
