@@ -19,6 +19,7 @@ for (const path of [
   "/dashboard/reports",
   "/dashboard/adoption",
   "/dashboard/metrics",
+  "/dashboard/telegram",
 ]) {
   test(`${path} redirects anonymous visitors to the login`, async ({ page }) => {
     await page.goto(path);

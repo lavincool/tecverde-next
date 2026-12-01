@@ -1,9 +1,27 @@
+import { z } from "zod";
+
 import { common } from "@/messages/es-MX/common";
 import { reportPriorityLabels } from "@/messages/es-MX/enums";
 import { escapeTelegramHtml, isTelegramButtonUrl } from "@/server/telegram/client";
 
 import type { ReportPriority } from "@/features/reports/enums";
 import type { TelegramButton } from "@/server/telegram/client";
+
+export const TELEGRAM_MESSAGE_MAX_LENGTH = 4000;
+
+export function normalizeTelegramBroadcastText(value: string): string {
+  return value.replaceAll("\r\n", "\n").trim();
+}
+
+export const telegramBroadcastSchema = z.object({
+  message: z
+    .string()
+    .transform(normalizeTelegramBroadcastText)
+    .pipe(z.string().min(1).max(TELEGRAM_MESSAGE_MAX_LENGTH)),
+  silent: z.boolean().default(false),
+});
+
+export type TelegramBroadcastInput = z.output<typeof telegramBroadcastSchema>;
 
 export type NewReportTelegramInput = {
   reportId: string;
@@ -16,6 +34,20 @@ export type NewReportTelegramInput = {
   photoCount: number;
   origin: string;
 };
+
+/**
+ * Escapes an admin-authored message so Telegram renders it verbatim as a plain bot message
+ * without triggering HTML entity parsing errors.
+ */
+export function formatTelegramBroadcastMessage(input: TelegramBroadcastInput): {
+  html: string;
+  disableNotification?: boolean;
+} {
+  return {
+    html: escapeTelegramHtml(normalizeTelegramBroadcastText(input.message)),
+    ...(input.silent ? { disableNotification: true } : {}),
+  };
+}
 
 /**
  * Builds the HTML body and optional inline button for a new campus report alert.

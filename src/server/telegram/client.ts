@@ -12,9 +12,12 @@ export type TelegramMessageInput = {
   chatId: string;
   html: string;
   button?: TelegramButton;
+  disableNotification?: boolean;
 };
 
-export type TelegramSendResult = { ok: true } | { ok: false; status?: number; description: string };
+export type TelegramSendResult =
+  | { ok: true; messageId?: number }
+  | { ok: false; status?: number; description: string };
 
 type Environment = Readonly<Record<string, string | undefined>>;
 type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
@@ -61,6 +64,7 @@ export function buildTelegramPayload(message: TelegramMessageInput) {
     text: message.html,
     parse_mode: "HTML" as const,
     link_preview_options: { is_disabled: true },
+    ...(message.disableNotification ? { disable_notification: true } : {}),
     ...(message.button && isTelegramButtonUrl(message.button.url)
       ? {
           reply_markup: {
@@ -90,7 +94,35 @@ export async function postTelegramMessage(
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
 
-    if (response.ok) return { ok: true };
+    if (response.ok) {
+      let messageId: number | undefined;
+      try {
+        const body: unknown = await response.json();
+        if (typeof body === "object" && body !== null) {
+          if ("ok" in body && body.ok === false) {
+            const description =
+              "description" in body &&
+              typeof body.description === "string" &&
+              body.description.trim()
+                ? body.description.trim()
+                : "Request failed";
+            return { ok: false, status: response.status, description };
+          }
+          if (
+            "result" in body &&
+            typeof body.result === "object" &&
+            body.result !== null &&
+            "message_id" in body.result &&
+            typeof body.result.message_id === "number"
+          ) {
+            messageId = body.result.message_id;
+          }
+        }
+      } catch {
+        // Ignore empty or non-JSON success bodies.
+      }
+      return messageId === undefined ? { ok: true } : { ok: true, messageId };
+    }
 
     let description = response.statusText || "Request failed";
     try {
