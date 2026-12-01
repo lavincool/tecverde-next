@@ -29,6 +29,8 @@ export const env = createEnv({
     R2_PRIVATE_BUCKET: z.string().min(1).optional(),
     VAPID_PRIVATE_KEY: z.string().min(1).optional(),
     VAPID_SUBJECT: z.string().min(1).optional(),
+    TELEGRAM_BOT_TOKEN: z.string().min(1).optional(),
+    TELEGRAM_REPORTS_CHAT_ID: z.string().min(1).optional(),
     CRON_SECRET: secret.optional(),
   },
   client: {

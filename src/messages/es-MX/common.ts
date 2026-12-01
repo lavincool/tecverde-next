@@ -144,6 +144,17 @@ export const common = {
       body: `La publicación de ${name} espera revisión.`,
     }),
   },
+  telegram: {
+    newReportHeading: (number: number) => `Nuevo reporte #${number}`,
+    categoryLabel: "Categoría",
+    priorityLabel: "Prioridad",
+    locationLabel: "Ubicación",
+    descriptionLabel: "Descripción",
+    photosLabel: "Fotos",
+    photosCount: (count: number) => (count === 1 ? "1 foto adjunta" : `${count} fotos adjuntas`),
+    openReport: "Abrir reporte",
+    linkLabel: "Enlace",
+  },
   ui: {
     title: "Galería de componentes",
     description: "Estados y componentes de TecVerde.",
