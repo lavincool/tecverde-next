@@ -1,4 +1,4 @@
-import { ArrowRight, BarChart3, Inbox, PawPrint } from "lucide-react";
+import { ArrowRight, BarChart3, Inbox, PawPrint, Send } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -108,6 +108,7 @@ async function Dashboard() {
   const canMetrics = hasStaffPermission(staff.role, { metrics: ["read"] });
   const canAdoption = hasStaffPermission(staff.role, { pet: ["moderate"] });
   const canReadRequests = hasStaffPermission(staff.role, { adoption_request: ["read"] });
+  const canTelegram = hasStaffPermission(staff.role, { telegram: ["send"] });
   const metrics = canMetrics ? await loadReportMetrics(db) : undefined;
 
   const tools = [
@@ -118,6 +119,11 @@ async function Dashboard() {
       icon: PawPrint,
     },
     canMetrics && { href: "/dashboard/metrics" as const, label: copy.goToMetrics, icon: BarChart3 },
+    canTelegram && {
+      href: "/dashboard/telegram" as const,
+      label: copy.goToTelegram,
+      icon: Send,
+    },
   ].filter((tool) => tool !== false);
 
   return (

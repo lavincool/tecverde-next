@@ -29,6 +29,9 @@ function staffLinks(role: StaffRole): StaffNavigationLink[] {
   if (hasStaffPermission(role, { metrics: ["read"] })) {
     links.push({ href: "/dashboard/metrics", label: dashboard.nav.metrics, icon: "metrics" });
   }
+  if (hasStaffPermission(role, { telegram: ["send"] })) {
+    links.push({ href: "/dashboard/telegram", label: dashboard.nav.telegram, icon: "telegram" });
+  }
   if (role === "admin") {
     links.push({ href: "/dashboard/catalog", label: dashboard.nav.catalog, icon: "catalog" });
     links.push({ href: "/dashboard/staff", label: dashboard.nav.staff, icon: "staff" });

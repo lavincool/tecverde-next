@@ -6,6 +6,7 @@ import {
   Inbox,
   LayoutDashboard,
   PawPrint,
+  Send,
   Settings,
   Users,
 } from "lucide-react";
@@ -19,6 +20,7 @@ const icons = {
   reports: Inbox,
   adoption: PawPrint,
   metrics: BarChart3,
+  telegram: Send,
   catalog: FolderCog,
   staff: Users,
   settings: Settings,

@@ -25,7 +25,7 @@ Set these in Vercel, scoped to the environment they belong to. `.env.example` do
 | `RESEND_API_KEY`, `EMAIL_FROM`                                       | `EMAIL_FROM` must use the verified Resend domain.                                                                                            |
 | `R2_*`, `NEXT_PUBLIC_MEDIA_BASE_URL`                                 | See [r2.md](r2.md).                                                                                                                          |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Generate once with `bunx web-push generate-vapid-keys`. Changing them invalidates every push subscription.                                   |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_REPORTS_CHAT_ID`                     | Optional. Bot token from `@BotFather` and target group/chat ID for instant new-report alerts.                                                |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_REPORTS_CHAT_ID`                     | Optional. Bot token from `@BotFather` and target group/chat ID for instant new-report alerts and admin bot messages from the dashboard.      |
 | `CRON_SECRET`                                                        | Vercel sends it as a bearer token to `/api/schedules/*`.                                                                                     |
 | `PUBLIC_SUBMISSIONS_ENABLED`                                         | Set to `false` to pause anonymous submissions.                                                                                               |
 

@@ -13,6 +13,7 @@ const statements = {
   catalog: ["manage"],
   staff: ["invite", "set_role", "ban"],
   metrics: ["read"],
+  telegram: ["send"],
 } as const;
 
 export const accessControl = createAccessControl(statements);
