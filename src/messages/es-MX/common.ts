@@ -152,6 +152,7 @@ export const common = {
     descriptionLabel: "Descripción",
     photosLabel: "Fotos",
     photosCount: (count: number) => (count === 1 ? "1 foto adjunta" : `${count} fotos adjuntas`),
+    photosPreviewCount: (count: number) => `${count} fotos adjuntas (se muestra la primera)`,
     openReport: "Abrir reporte",
     linkLabel: "Enlace",
   },

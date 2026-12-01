@@ -6,7 +6,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { media } from "@/messages/es-MX/media";
 
 import { createUploadIntent } from "../actions";
-import { PhotoDecodeError, preparePhoto } from "../client/compress";
+import { FULL_LONG_EDGE, PhotoDecodeError, preparePhoto } from "../client/compress";
 import { uploadWithRetry } from "../client/upload";
 
 import type { UploadIntentInput } from "../actions";
@@ -119,13 +119,14 @@ export function PhotoPicker({
     });
     setItems((current) => [...current, ...added]);
 
+    const preferredFormat = target.scope === "report" ? "image/jpeg" : "image/webp";
     const prepared = await Promise.all(
       selected.map(
         async (file, index): Promise<{ item: Item; photo: PreparedPhoto } | undefined> => {
           const item = added[index];
           if (!item) return undefined;
           try {
-            const photo = await preparePhoto(file);
+            const photo = await preparePhoto(file, FULL_LONG_EDGE, preferredFormat);
             const nextPreviewUrl = trackPreviewUrl(photo.blob);
             releasePreviewUrl(item.previewUrl);
             update(item.localId, { previewUrl: nextPreviewUrl });

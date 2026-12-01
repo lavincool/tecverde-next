@@ -119,6 +119,20 @@ export async function readObjectPrefix(bucket: MediaBucket, key: string, bytes: 
   return body ?? new Uint8Array();
 }
 
+/** Reads an object's bytes from R2 (used in background jobs such as Telegram photo alerts). */
+export async function readObject(
+  bucket: MediaBucket,
+  key: string,
+): Promise<{ bytes: Uint8Array; contentType: string } | undefined> {
+  const { client, config } = storage();
+  const object = await client.send(
+    new GetObjectCommand({ Bucket: config.buckets[bucket], Key: key }),
+  );
+  const bytes = await object.Body?.transformToByteArray();
+  if (!bytes || bytes.byteLength === 0) return undefined;
+  return { bytes, contentType: object.ContentType ?? "" };
+}
+
 export async function deleteObjects(bucket: MediaBucket, keys: string[]) {
   if (keys.length === 0) return;
   const { client, config } = storage();

@@ -20,7 +20,7 @@ export const privacy = {
     },
     {
       heading: "Fotos",
-      body: "Las fotos se comprimen en tu dispositivo y se eliminan sus metadatos, incluida la ubicación. Las fotos de reportes solo las ve el personal y quien tenga el enlace de seguimiento. Las fotos de adopción se publican después de la revisión del equipo de moderación.",
+      body: "Las fotos se comprimen en tu dispositivo y se eliminan sus metadatos, incluida la ubicación. Las fotos de reportes solo las ve el personal (incluida una vista previa de la primera foto en el aviso interno de mantenimiento) y quien tenga el enlace de seguimiento. Las fotos de adopción se publican después de la revisión del equipo de moderación.",
     },
     {
       heading: "Conservación",

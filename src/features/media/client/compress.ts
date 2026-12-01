@@ -178,17 +178,20 @@ async function encodeSurface(
   source: CanvasImageSource,
   width: number,
   height: number,
+  preferredFormat: MediaContentType = "image/webp",
 ): Promise<{ blob: Blob; contentType: MediaContentType }> {
   const surface = createSurface(width, height);
-  surface.context.drawImage(source, 0, 0, width, height);
 
-  const webp = await surface.toBlob("image/webp", WEBP_QUALITY);
-  if (webp.type === "image/webp") {
-    return { blob: webp, contentType: "image/webp" };
+  if (preferredFormat === "image/webp") {
+    surface.context.drawImage(source, 0, 0, width, height);
+    const webp = await surface.toBlob("image/webp", WEBP_QUALITY);
+    if (webp.type === "image/webp") {
+      return { blob: webp, contentType: "image/webp" };
+    }
   }
 
-  // WebKit/Safari cannot encode WebP from a canvas and silently falls back to PNG.
-  // Re-draw on a white background so transparent inputs encode cleanly as JPEG.
+  // Draw on a white background so transparent inputs encode cleanly as JPEG
+  // (used when JPEG is preferred or when WebKit/Safari cannot encode WebP from a canvas).
   surface.context.fillStyle = "#ffffff";
   surface.context.fillRect(0, 0, width, height);
   surface.context.drawImage(source, 0, 0, width, height);
@@ -218,14 +221,23 @@ function sampleDominantColor(source: CanvasImageSource) {
 
 /**
  * Decodes (including HEIC via an on-demand worker fallback), orients, downsizes and re-encodes
- * a photo to WebP—or JPEG on browsers like iOS Safari that cannot encode WebP from a canvas.
+ * a photo to WebP (with JPEG fallback on Safari) or directly to JPEG when requested.
  * Re-encoding through a canvas drops every metadata block, including EXIF and GPS coordinates.
  */
-export async function preparePhoto(file: File, longEdge = FULL_LONG_EDGE): Promise<PreparedPhoto> {
+export async function preparePhoto(
+  file: File,
+  longEdge = FULL_LONG_EDGE,
+  preferredFormat: MediaContentType = "image/webp",
+): Promise<PreparedPhoto> {
   const decoded = await decodePhoto(file);
   try {
     const size = fitWithin(decoded.width, decoded.height, longEdge);
-    const { blob, contentType } = await encodeSurface(decoded.source, size.width, size.height);
+    const { blob, contentType } = await encodeSurface(
+      decoded.source,
+      size.width,
+      size.height,
+      preferredFormat,
+    );
     const dominantColor = sampleDominantColor(decoded.source);
 
     return {

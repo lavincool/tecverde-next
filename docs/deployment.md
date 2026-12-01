@@ -16,18 +16,18 @@ Preview deployments share one database, so migrations must follow expand and con
 
 Set these in Vercel, scoped to the environment they belong to. `.env.example` documents each one.
 
-| Variable                                                             | Notes                                                                                                                                        |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`                             | From the Turso Marketplace integration.                                                                                                      |
-| `BETTER_AUTH_SECRET`, `HASH_SECRET`                                  | Independent random values of at least 32 characters. Rotating `HASH_SECRET` invalidates device cookies, tracking links and management links. |
-| `BETTER_AUTH_URL`, `NEXT_PUBLIC_APP_URL`                             | The HTTPS origin. Leave empty on previews to use the deployment URL.                                                                         |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN`                               | Upstash Redis for rate limits. Required on Vercel.                                                                                           |
-| `RESEND_API_KEY`, `EMAIL_FROM`                                       | `EMAIL_FROM` must use the verified Resend domain.                                                                                            |
-| `R2_*`, `NEXT_PUBLIC_MEDIA_BASE_URL`                                 | See [r2.md](r2.md).                                                                                                                          |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Generate once with `bunx web-push generate-vapid-keys`. Changing them invalidates every push subscription.                                   |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_REPORTS_CHAT_ID`                     | Optional. Bot token from `@BotFather` and target group/chat ID for instant new-report alerts and admin bot messages from the dashboard.      |
-| `CRON_SECRET`                                                        | Vercel sends it as a bearer token to `/api/schedules/*`.                                                                                     |
-| `PUBLIC_SUBMISSIONS_ENABLED`                                         | Set to `false` to pause anonymous submissions.                                                                                               |
+| Variable                                                             | Notes                                                                                                                                                                                            |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`                             | From the Turso Marketplace integration.                                                                                                                                                          |
+| `BETTER_AUTH_SECRET`, `HASH_SECRET`                                  | Independent random values of at least 32 characters. Rotating `HASH_SECRET` invalidates device cookies, tracking links and management links.                                                     |
+| `BETTER_AUTH_URL`, `NEXT_PUBLIC_APP_URL`                             | The HTTPS origin. Leave empty on previews to use the deployment URL.                                                                                                                             |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN`                               | Upstash Redis for rate limits. Required on Vercel.                                                                                                                                               |
+| `RESEND_API_KEY`, `EMAIL_FROM`                                       | `EMAIL_FROM` must use the verified Resend domain.                                                                                                                                                |
+| `R2_*`, `NEXT_PUBLIC_MEDIA_BASE_URL`                                 | See [r2.md](r2.md).                                                                                                                                                                              |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Generate once with `bunx web-push generate-vapid-keys`. Changing them invalidates every push subscription.                                                                                       |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_REPORTS_CHAT_ID`                     | Optional. Bot token from `@BotFather` and target group/chat ID for instant new-report alerts (including the first report photo when R2 is configured) and admin bot messages from the dashboard. |
+| `CRON_SECRET`                                                        | Vercel sends it as a bearer token to `/api/schedules/*`.                                                                                                                                         |
+| `PUBLIC_SUBMISSIONS_ENABLED`                                         | Set to `false` to pause anonymous submissions.                                                                                                                                                   |
 
 ## Schedules
 

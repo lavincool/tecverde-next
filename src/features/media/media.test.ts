@@ -9,7 +9,7 @@ import { isAuthorizedSchedule } from "@/server/security/schedule-auth";
 import { migrateDatabase } from "../../../scripts/db-migrate";
 import { seedCatalog } from "../../../scripts/seed";
 import { createReportRecord } from "../reports/mutations";
-import { fitWithin, isHeicSignature, preparePhoto } from "./client/compress";
+import { fitWithin, FULL_LONG_EDGE, isHeicSignature, preparePhoto } from "./client/compress";
 import {
   bucketForKind,
   buildMediaKey,
@@ -149,6 +149,76 @@ describe("media keys and limits", () => {
       expect(prepared.width).toBe(1600);
       expect(prepared.height).toBe(1067);
       expect(prepared.dominantColor).toBe("#336699");
+      expect(fillRectCalls).toBe(1);
+    } finally {
+      Object.defineProperty(globalThis, "createImageBitmap", {
+        configurable: true,
+        writable: true,
+        value: originalCreateImageBitmap,
+      });
+      Object.defineProperty(globalThis, "OffscreenCanvas", {
+        configurable: true,
+        writable: true,
+        value: originalOffscreenCanvas,
+      });
+    }
+  });
+
+  test("encodes directly as JPEG when preferredFormat is image/jpeg without attempting WebP", async () => {
+    const originalCreateImageBitmap = globalThis.createImageBitmap;
+    const originalOffscreenCanvas = globalThis.OffscreenCanvas;
+    const requestedTypes: string[] = [];
+    let fillRectCalls = 0;
+
+    class WebpCapableOffscreenCanvas {
+      constructor(
+        public width: number,
+        public height: number,
+      ) {}
+
+      getContext() {
+        return {
+          fillStyle: "",
+          drawImage() {},
+          fillRect() {
+            fillRectCalls += 1;
+          },
+          getImageData() {
+            return { data: new Uint8ClampedArray([0x12, 0x34, 0x56, 0xff]) };
+          },
+        };
+      }
+
+      async convertToBlob(options?: { type?: string }) {
+        const type = options?.type ?? "image/png";
+        requestedTypes.push(type);
+        return new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], { type });
+      }
+    }
+
+    Object.defineProperty(globalThis, "createImageBitmap", {
+      configurable: true,
+      writable: true,
+      value: async () => ({
+        width: 1200,
+        height: 900,
+        close() {},
+      }),
+    });
+    Object.defineProperty(globalThis, "OffscreenCanvas", {
+      configurable: true,
+      writable: true,
+      value: WebpCapableOffscreenCanvas,
+    });
+
+    try {
+      const prepared = await preparePhoto(
+        new File(["raw"], "photo.png", { type: "image/png" }),
+        FULL_LONG_EDGE,
+        "image/jpeg",
+      );
+      expect(prepared.contentType).toBe("image/jpeg");
+      expect(requestedTypes).toEqual(["image/jpeg"]);
       expect(fillRectCalls).toBe(1);
     } finally {
       Object.defineProperty(globalThis, "createImageBitmap", {
