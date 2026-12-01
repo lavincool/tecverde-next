@@ -116,7 +116,7 @@ export async function createReport(
     );
     const origin = await getAppOrigin();
     const trackingUrl = new URL(`/reports/track/${created.trackingToken}`, origin).href;
-    after(() => notifyNewReport(created.id));
+    after(() => notifyNewReport(created.id, origin));
     const reporterEmail = parsed.data.reporterEmail;
     if (reporterEmail) {
       after(() =>
