@@ -22,6 +22,7 @@ export function LoginForm() {
         const { data, error: signInError } = await authClient.signIn.email({
           email: formText(form, "email"),
           password: formText(form, "password"),
+          rememberMe: true,
         });
         if (signInError) {
           setError(copy.invalid);

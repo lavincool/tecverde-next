@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { SkeletonCard } from "@/components/feedback/skeleton-card";
 import { Brand } from "@/components/layout/brand";
 import { StaffNavigation } from "@/components/layout/staff-navigation";
+import { SessionKeepAlive } from "@/features/staff/components/session-keep-alive";
 import { SignOut } from "@/features/staff/components/sign-out";
 import { common, dashboard } from "@/messages/es-MX";
 import { staffRoleLabels } from "@/messages/es-MX/enums";
@@ -46,6 +47,7 @@ async function DashboardFrame({ children }: { children: ReactNode }) {
 
   return (
     <>
+      <SessionKeepAlive />
       <a href="#main-content" className="skip-link">
         {common.skipLink}
       </a>

@@ -20,7 +20,12 @@ export class StaffAccessError extends Error {
 
 export async function getStaffSession(requestHeaders: Headers) {
   if (!process.env.BETTER_AUTH_SECRET) return null;
-  const session = await getAuth().api.getSession({ headers: requestHeaders });
+  // Server Components cannot set cookies; keep SSR reads from advancing DB expiry before
+  // `/api/auth/get-session` can extend the browser cookie alongside it.
+  const session = await getAuth().api.getSession({
+    headers: requestHeaders,
+    query: { disableRefresh: true },
+  });
   if (!session) return null;
 
   const [record] = await db

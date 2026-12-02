@@ -3,7 +3,11 @@ import { eq } from "drizzle-orm";
 import { createHmac } from "node:crypto";
 import { z } from "zod";
 
-import { createStaffAuth } from "@/server/auth/config";
+import {
+  createStaffAuth,
+  STAFF_SESSION_EXPIRES_IN_SECONDS,
+  STAFF_SESSION_UPDATE_AGE_SECONDS,
+} from "@/server/auth/config";
 import { connectDatabase } from "@/server/db/connection";
 import { auditLog, session, staffInvite, user } from "@/server/db/schema";
 import { createDeviceCookie, readDeviceCookie } from "@/server/security/device-cookie";
@@ -146,14 +150,101 @@ describe("staff invites and auth", () => {
         .join("; ");
       const verified = await post("two-factor/verify-totp", { code }, challenge);
       if (!verified.ok) throw new Error(await verified.text());
-      const verifiedSession = verified.headers
-        .getSetCookie()
-        .map((value) => value.split(";")[0])
-        .join("; ");
+      const verifiedSetCookies = verified.headers.getSetCookie();
+      expect(
+        verifiedSetCookies.some(
+          (value) =>
+            value.startsWith("better-auth.session_token=") &&
+            value.includes(`Max-Age=${STAFF_SESSION_EXPIRES_IN_SECONDS}`),
+        ),
+      ).toBe(true);
+      const verifiedSession = verifiedSetCookies.map((value) => value.split(";")[0]).join("; ");
       expect(
         (await auth.api.getSession({ headers: new Headers({ Cookie: verifiedSession }) }))?.session
           .mfaVerified,
       ).toBe(true);
+
+      const rotated = await post(
+        "change-password",
+        {
+          currentPassword: password,
+          newPassword: `${password}-2`,
+          revokeOtherSessions: true,
+        },
+        verifiedSession,
+      );
+      if (!rotated.ok) throw new Error(await rotated.text());
+      const rotatedSession = rotated.headers
+        .getSetCookie()
+        .map((value) => value.split(";")[0])
+        .join("; ");
+      expect(
+        (await auth.api.getSession({ headers: new Headers({ Cookie: rotatedSession }) }))?.session
+          .mfaVerified,
+      ).toBe(true);
+    });
+  }, 15_000);
+
+  test("issues long-lived staff sessions and slides cookie and database expiration on refresh", async () => {
+    await withDatabase(async (database) => {
+      const email = "persistent@example.test";
+      const auth = createStaffAuth(database, authConfig);
+      await auth.api.createUser({ body: { email, name: "Staff", role: "maintenance", password } });
+
+      const login = await auth.handler(
+        new Request(`${authConfig.baseURL}/api/auth/sign-in/email`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Origin: authConfig.baseURL },
+          body: JSON.stringify({ email, password, rememberMe: true }),
+        }),
+      );
+      expect(login.ok).toBe(true);
+
+      const setCookies = login.headers.getSetCookie();
+      const sessionSetCookie = setCookies.find((value) =>
+        value.startsWith("better-auth.session_token="),
+      );
+      expect(sessionSetCookie).toContain(`Max-Age=${STAFF_SESSION_EXPIRES_IN_SECONDS}`);
+      const cookieHeader = setCookies.map((value) => value.split(";")[0]).join("; ");
+
+      const [stored] = await database.select().from(session);
+      if (!stored) throw new Error("Expected a persisted session row.");
+      const remainingSeconds = (stored.expiresAt.getTime() - Date.now()) / 1000;
+      expect(remainingSeconds).toBeGreaterThan(STAFF_SESSION_EXPIRES_IN_SECONDS - 60);
+
+      // Simulate a session older than `updateAge`.
+      const agedExpiresAt = new Date(
+        Date.now() +
+          (STAFF_SESSION_EXPIRES_IN_SECONDS - STAFF_SESSION_UPDATE_AGE_SECONDS - 60) * 1000,
+      );
+      await database
+        .update(session)
+        .set({ expiresAt: agedExpiresAt })
+        .where(eq(session.id, stored.id));
+
+      // Read-only SSR checks (`disableRefresh: true`) must not extend DB expiry without Set-Cookie.
+      const ssrRead = await auth.api.getSession({
+        headers: new Headers({ Cookie: cookieHeader }),
+        query: { disableRefresh: true },
+      });
+      expect(ssrRead?.session.id).toBe(stored.id);
+      const [afterSsr] = await database.select().from(session).where(eq(session.id, stored.id));
+      expect(afterSsr?.expiresAt.getTime()).toBe(agedExpiresAt.getTime());
+
+      // Calling the route handler slides both the database row and the browser cookie max-age.
+      const refreshed = await auth.handler(
+        new Request(`${authConfig.baseURL}/api/auth/get-session`, {
+          method: "GET",
+          headers: { Cookie: cookieHeader },
+        }),
+      );
+      expect(refreshed.ok).toBe(true);
+      const refreshedCookie = refreshed.headers
+        .getSetCookie()
+        .find((value) => value.startsWith("better-auth.session_token="));
+      expect(refreshedCookie).toContain(`Max-Age=${STAFF_SESSION_EXPIRES_IN_SECONDS}`);
+      const [afterRefresh] = await database.select().from(session).where(eq(session.id, stored.id));
+      expect(afterRefresh?.expiresAt.getTime()).toBeGreaterThan(agedExpiresAt.getTime());
     });
   }, 15_000);
 

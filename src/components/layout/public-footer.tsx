@@ -17,7 +17,7 @@ export function PublicFooter() {
             <ShieldCheck aria-hidden="true" size={16} />
             {common.footer.privacy}
           </Link>
-          <Link className="footer-link" href="/login">
+          <Link className="footer-link" href="/dashboard" prefetch={false}>
             <LogIn aria-hidden="true" size={16} />
             {common.footer.staff}
           </Link>

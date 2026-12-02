@@ -20,7 +20,12 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
             {common.campus}
           </span>
         </div>
-        <Link className="staff-link" href="/login" transitionTypes={navForward}>
+        <Link
+          className="staff-link"
+          href="/dashboard"
+          prefetch={false}
+          transitionTypes={navForward}
+        >
           <LogIn aria-hidden="true" size={17} />
           {/* Staff are a handful of people; keep the public header quiet on phones. */}
           <span className="sr-only sm:not-sr-only">{nav.login}</span>

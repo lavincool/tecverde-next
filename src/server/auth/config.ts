@@ -15,6 +15,12 @@ import type { connectDatabase } from "@/server/db/connection";
 type Database = ReturnType<typeof connectDatabase>;
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
+const DAY_SECONDS = 24 * 60 * 60;
+/** Keep staff sessions active across long periods (within browsers' 400-day cookie Max-Age cap). */
+export const STAFF_SESSION_EXPIRES_IN_SECONDS = 365 * DAY_SECONDS;
+/** Slide active staff sessions forward at most once a day via the session route handler. */
+export const STAFF_SESSION_UPDATE_AGE_SECONDS = DAY_SECONDS;
+
 const authEnv = z.object({
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }).optional(),
@@ -66,6 +72,8 @@ export function createStaffAuth(
         : {}),
     },
     session: {
+      expiresIn: STAFF_SESSION_EXPIRES_IN_SECONDS,
+      updateAge: STAFF_SESSION_UPDATE_AGE_SECONDS,
       storeSessionInDatabase: true,
       additionalFields: {
         mfaVerified: { type: "boolean", required: true, defaultValue: false, input: false },
@@ -74,15 +82,24 @@ export function createStaffAuth(
     databaseHooks: {
       session: {
         create: {
-          before: (session, context) =>
-            Promise.resolve({
+          before: (session, context) => {
+            const currentSession = context?.context.session?.session;
+            const preservedMfa =
+              context?.path === "/change-password" &&
+              typeof currentSession === "object" &&
+              currentSession !== null &&
+              "mfaVerified" in currentSession &&
+              currentSession.mfaVerified === true;
+            return Promise.resolve({
               data: {
                 ...session,
                 mfaVerified:
                   context?.path === "/two-factor/verify-totp" ||
-                  context?.path === "/two-factor/verify-backup-code",
+                  context?.path === "/two-factor/verify-backup-code" ||
+                  preservedMfa,
               },
-            }),
+            });
+          },
         },
       },
     },
