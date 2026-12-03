@@ -109,7 +109,6 @@ export async function notifyNewReport(reportId: string, origin: string) {
           building: building.name,
           locationReference: report.locationReference,
           description: report.description,
-          priority: report.priority,
         })
         .from(report)
         .innerJoin(reportCategory, eq(reportCategory.id, report.categoryId))
@@ -147,7 +146,6 @@ export async function notifyNewReport(reportId: string, origin: string) {
           building: row.building,
           locationReference: row.locationReference,
           description: row.description,
-          priority: row.priority,
           photoCount: photos.length,
           origin,
           ...(firstPhoto

@@ -72,7 +72,6 @@ describe("telegram new report formatting", () => {
       building: "Edificio A",
       locationReference: "Baño <planta baja> & pasillo",
       description: "Llave rota > fuga constante.",
-      priority: "urgent",
       photoCount: 2,
       origin: "https://tecverde.lat",
     });
@@ -83,7 +82,7 @@ describe("telegram new report formatting", () => {
     });
     expect(formatted.html).toContain("<b>Nuevo reporte #42</b>");
     expect(formatted.html).toContain("<b>Categoría:</b> Fuga de agua");
-    expect(formatted.html).toContain("<b>Prioridad:</b> Urgente");
+    expect(formatted.html).not.toContain("Prioridad");
     expect(formatted.html).toContain(
       "<b>Ubicación:</b> Edificio A · Baño &lt;planta baja&gt; &amp; pasillo",
     );
@@ -100,7 +99,6 @@ describe("telegram new report formatting", () => {
       building: "Biblioteca",
       locationReference: "Entrada",
       description: "Bote lleno.",
-      priority: "normal",
       photoCount: 0,
       origin: "http://localhost:3000",
     });
@@ -118,7 +116,6 @@ describe("telegram new report formatting", () => {
       building: "Biblioteca",
       locationReference: "Entrada",
       description: "Bote lleno.",
-      priority: "low",
       photoCount: 1,
       origin: "http://localhost:3000",
     });
@@ -134,7 +131,6 @@ describe("telegram new report formatting", () => {
       building: "Edificio A",
       locationReference: "Baño planta baja",
       description: "Llave dañada.",
-      priority: "urgent",
       photoCount: 1,
       origin: "https://tecverde.lat",
       photoAttached: true,
@@ -153,7 +149,6 @@ describe("telegram new report formatting", () => {
       building: "Edificio A",
       locationReference: "Baño planta baja",
       description: "Llave dañada.",
-      priority: "urgent",
       photoCount: 3,
       origin: "https://tecverde.lat",
       photoAttached: true,
@@ -170,7 +165,6 @@ describe("telegram new report formatting", () => {
       building: "Edificio ".repeat(10).trim(),
       locationReference: "Referencia detallada ".repeat(10).trim(),
       description: `${"Detalle <urgente> & revisión ".repeat(40)}💧`,
-      priority: "normal",
       photoCount: 4,
       origin: "https://tecverde.lat",
       photoAttached: true,
@@ -391,7 +385,6 @@ describe("telegram new report photo delivery", () => {
     building: "Edificio A",
     locationReference: "Baño planta baja",
     description: "Llave rota con fuga constante.",
-    priority: "urgent" as const,
     origin: "https://tecverde.lat",
   };
   const jpegBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);

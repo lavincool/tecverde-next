@@ -147,7 +147,6 @@ export const common = {
   telegram: {
     newReportHeading: (number: number) => `Nuevo reporte #${number}`,
     categoryLabel: "Categoría",
-    priorityLabel: "Prioridad",
     locationLabel: "Ubicación",
     descriptionLabel: "Descripción",
     photosLabel: "Fotos",

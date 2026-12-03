@@ -2,11 +2,9 @@ import { z } from "zod";
 
 import { MAX_MEDIA_BYTES } from "@/features/media/keys";
 import { common } from "@/messages/es-MX/common";
-import { reportPriorityLabels } from "@/messages/es-MX/enums";
 import { escapeTelegramHtml, isTelegramButtonUrl } from "@/server/telegram/client";
 
 import type { MediaBucket } from "@/features/media/keys";
-import type { ReportPriority } from "@/features/reports/enums";
 import type {
   TelegramButton,
   TelegramPhotoAttachment,
@@ -37,7 +35,6 @@ export type NewReportTelegramInput = {
   building: string;
   locationReference: string;
   description: string;
-  priority: ReportPriority;
   photoCount: number;
   origin: string;
   /** True when the first report photo is attached directly to this Telegram message. */
@@ -115,7 +112,6 @@ function formatNewReportTelegramLines(input: NewReportTelegramInput): {
     { plain: heading, html: `<b>${escapeTelegramHtml(heading)}</b>` },
     { plain: "", html: "" },
     labeledLine(copy.categoryLabel, input.category),
-    labeledLine(copy.priorityLabel, reportPriorityLabels[input.priority]),
     labeledLine(copy.locationLabel, location),
     ...photoLines,
   ];
