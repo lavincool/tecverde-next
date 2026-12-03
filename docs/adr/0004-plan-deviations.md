@@ -16,7 +16,7 @@ The tracking route is `/reports/track/<token>` rather than `/reports/track/<code
 
 ## Single-page report form
 
-The report form is one page with progressive sections (category, building, similar reports, photos, description, contact) instead of a multi-step sheet. It meets the same flow, keeps native form validation and works before hydration for the text fields.
+The report form is one page with progressive sections (category, building, photos, description, contact) instead of a multi-step sheet. It meets the same flow, keeps native form validation and works before hydration for the text fields.
 
 ## Open Graph images without the cover photo
 

@@ -72,7 +72,7 @@ export const common = {
         {
           question: "Alguien ya reportó el mismo problema, ¿qué hago?",
           answer:
-            "Al elegir el problema y el edificio te mostramos los reportes abiertos parecidos. Toca «Yo también» para sumarte en lugar de enviar uno nuevo; así mantenimiento sabe que afecta a más personas.",
+            "Envía tu reporte de todas formas. El equipo de mantenimiento revisa los avisos y agrupa los reportes duplicados para priorizar la atención.",
         },
         {
           question: "¿Cómo adopto a un animal?",

@@ -29,7 +29,7 @@ Practice this drill before launch and record the date here.
 
 ## Abuse response
 
-1. Set `PUBLIC_SUBMISSIONS_ENABLED=false` in production and redeploy. Reports, confirmations, pet posts and adoption requests return a Spanish "paused" message; browsing and staff tools keep working.
+1. Set `PUBLIC_SUBMISSIONS_ENABLED=false` in production and redeploy. Reports, pet posts and adoption requests return a Spanish "paused" message; browsing and staff tools keep working.
 2. Review recent rows by `ip_hash` and `device_hash`, and soft-delete spam from the dashboard.
 3. Tighten the rate-limit constants in `src/features/*/actions.ts` if needed, or enable Vercel Attack Challenge Mode.
 4. Re-enable submissions.

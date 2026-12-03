@@ -31,12 +31,15 @@ test("an anonymous report appears in the device's report list and tracking page"
   await tracking.close();
 });
 
-test("another device can confirm a similar open report only once", async ({ browser, page }) => {
-  const location = uniqueText("Baño planta alta");
+test("another device can submit a report for the same category and building without seeing similar reports", async ({
+  browser,
+  page,
+}) => {
+  const firstLocation = uniqueText("Baño planta alta");
   await page.goto("/reports/new?building=cafeteria");
   await waitForDraft(page);
   await page.getByText("Baño sin agua").click();
-  await page.getByLabel(form.locationLabel).fill(location);
+  await page.getByLabel(form.locationLabel).fill(firstLocation);
   await page.getByLabel(form.descriptionLabel).fill("No sale agua de los lavabos.");
   await page.getByRole("button", { name: form.submit }).click();
   await expect(page.getByRole("heading", { name: form.success.title })).toBeVisible();
@@ -44,17 +47,13 @@ test("another device can confirm a similar open report only once", async ({ brow
   const visitor = await browser.newContext();
   const other = await visitor.newPage();
   await other.goto("/reports/new?building=cafeteria");
+  await waitForDraft(other);
   await other.getByText("Baño sin agua").click();
-  const confirm = other.getByRole("button", { name: reports.similar.confirmLabel(location) });
-  await confirm.click();
-  await expect(other.getByText(reports.similar.results.confirmed)).toBeVisible();
-  await expect(confirm).toBeDisabled();
-
-  await other.reload();
-  await other.getByText("Baño sin agua").click();
-  await expect(
-    other.getByRole("button", { name: reports.similar.confirmLabel(location) }),
-  ).toBeDisabled();
+  await expect(other.getByText(firstLocation)).toHaveCount(0);
+  await other.getByLabel(form.locationLabel).fill(uniqueText("Baño planta alta"));
+  await other.getByLabel(form.descriptionLabel).fill("Sigue sin salir agua.");
+  await other.getByRole("button", { name: form.submit }).click();
+  await expect(other.getByRole("heading", { name: form.success.title })).toBeVisible();
   await visitor.close();
 });
 

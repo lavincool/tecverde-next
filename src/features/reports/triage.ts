@@ -492,7 +492,7 @@ export async function markReportDuplicate(
         patch: { duplicateOfReportId: target.id },
       });
 
-      // Merge the original reporter and every "me too" into the target report.
+      // Merge the duplicate reporter and any existing confirmations into the target report.
       await tx
         .insert(reportConfirmation)
         .values({ reportId: target.id, deviceHash: current.deviceHash })

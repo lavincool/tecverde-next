@@ -21,7 +21,6 @@ import {
   REPORT_REPORTER_EMAIL_MAX_LENGTH,
   REPORT_REPORTER_NAME_MAX_LENGTH,
 } from "../schema";
-import { SimilarReports } from "./similar-reports";
 
 import type { CreateReportActionState } from "../actions";
 import type { ReportCatalogBuilding, ReportCatalogCategory } from "../repository";
@@ -363,8 +362,6 @@ function NewReportFormInner({
             </p>
           )}
         </div>
-
-        <SimilarReports categoryId={categoryId} buildingId={buildingId} />
 
         <div className="grid gap-1.5">
           <label className="report-field" htmlFor="report-location">
