@@ -1,9 +1,14 @@
 export const dashboard = {
   login: {
+    badge: "Personal autorizado",
     title: "Acceso del personal",
     description: "Área para el personal de mantenimiento, moderación y administración.",
     email: "Correo electrónico",
+    emailPlaceholder: "correo@ejemplo.com",
     password: "Contraseña",
+    passwordPlaceholder: "Escribe tu contraseña",
+    showPassword: "Mostrar contraseña",
+    hidePassword: "Ocultar contraseña",
     signIn: "Iniciar sesión",
     pending: "Iniciando sesión…",
     invalid: "Revisa el correo, la contraseña o el código e inténtalo de nuevo.",
@@ -12,10 +17,27 @@ export const dashboard = {
     verifyDescription:
       "Escribe el código de tu aplicación de autenticación o usa un código de respaldo.",
     code: "Código de verificación",
+    codePlaceholder: "000000",
     backupCode: "Código de respaldo",
+    backupPlaceholder: "Escribe un código de respaldo",
     switchToBackup: "Usar un código de respaldo",
     switchToTotp: "Usar el código de la aplicación",
+    backToLogin: "Volver al inicio de sesión",
     verify: "Verificar",
+    inviteOnlyNote:
+      "El acceso es solo por invitación. Si necesitas reportar un problema o adoptar, no necesitas cuenta.",
+    publicSite: "Ir al sitio público",
+    aside: {
+      title: "Gestión del campus en un solo lugar",
+      description:
+        "Atiende los reportes de la comunidad, modera las publicaciones de adopción y coordina al equipo del campus.",
+      highlightsLabel: "Funciones del panel",
+      highlights: [
+        "Bandeja de reportes de mantenimiento",
+        "Moderación de adopciones del campus",
+        "Métricas, catálogo y avisos en tiempo real",
+      ],
+    },
   },
   invite: {
     title: "Activa tu cuenta",
