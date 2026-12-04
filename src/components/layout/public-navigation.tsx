@@ -1,24 +1,42 @@
 "use client";
 
-import { ClipboardList, House, PawPrint, Plus } from "lucide-react";
+import { CircleUserRound, ClipboardList, House, PawPrint, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
+import { Brand } from "@/components/layout/brand";
 import { navBack, navForward } from "@/lib/navigation";
-import { nav } from "@/messages/es-MX";
+import { common, nav } from "@/messages/es-MX";
 
-const links = [
+import type { LucideIcon } from "lucide-react";
+import type { Route } from "next";
+
+type PublicNavLink = {
+  href: Route;
+  label: string;
+  icon: LucideIcon;
+  prefetch?: false;
+  primary?: true;
+  profile?: true;
+};
+
+const links: readonly PublicNavLink[] = [
   { href: "/", label: nav.home, icon: House },
-  { href: "/reports/new", label: nav.report, icon: Plus },
+  { href: "/reports/new", label: nav.report, icon: Plus, primary: true },
   { href: "/adopt", label: nav.adopt, icon: PawPrint },
   { href: "/reports/mine", label: nav.mine, icon: ClipboardList },
-] as const;
+  { href: "/dashboard", label: nav.profile, icon: CircleUserRound, prefetch: false, profile: true },
+];
 
 function NavigationLinks({ pathname }: { pathname: string | null }) {
   return (
     <nav className="public-nav" aria-label={nav.main}>
-      {links.map(({ href, label, icon: Icon }) => {
+      <div className="nav-brand">
+        <Brand />
+        <span className="text-xs text-muted">{common.campus}</span>
+      </div>
+      {links.map(({ href, label, icon: Icon, prefetch, primary, profile }) => {
         const current =
           pathname !== null &&
           (pathname === href || (href !== "/" && pathname.startsWith(`${href}/`)));
@@ -27,9 +45,11 @@ function NavigationLinks({ pathname }: { pathname: string | null }) {
           <Link
             aria-current={current ? "page" : undefined}
             className="public-nav-link"
-            data-primary={href === "/reports/new"}
+            data-primary={primary ? "true" : undefined}
+            data-profile={profile ? "true" : undefined}
             href={href}
             key={href}
+            prefetch={prefetch ?? null}
             transitionTypes={href === "/" ? navBack : navForward}
           >
             <span className="public-nav-icon">

@@ -2,16 +2,18 @@
 
 import {
   BarChart3,
+  CircleUserRound,
   FolderCog,
   Inbox,
   LayoutDashboard,
   PawPrint,
   Send,
-  Settings,
   Users,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+
+import { Brand } from "@/components/layout/brand";
 
 import type { Route } from "next";
 
@@ -23,7 +25,7 @@ const icons = {
   telegram: Send,
   catalog: FolderCog,
   staff: Users,
-  settings: Settings,
+  profile: CircleUserRound,
 } as const;
 
 export type StaffNavigationLink = { href: Route; label: string; icon: keyof typeof icons };
@@ -37,16 +39,29 @@ function isCurrent(pathname: string, href: string) {
  * Staff sections; a bottom bar that scrolls sideways on phones and a sidebar on desktop. The
  * dashboard layout already renders inside a Suspense boundary, so reading the path is safe.
  */
-export function StaffNavigation({ label, links }: { label: string; links: StaffNavigationLink[] }) {
+export function StaffNavigation({
+  label,
+  links,
+  roleLabel,
+}: {
+  label: string;
+  links: StaffNavigationLink[];
+  roleLabel: string;
+}) {
   const pathname = usePathname();
   return (
     <nav aria-label={label} className="staff-nav">
+      <div className="nav-brand">
+        <Brand />
+        <span className="text-xs text-muted">{roleLabel}</span>
+      </div>
       {links.map(({ href, label: text, icon }) => {
         const Icon = icons[icon];
         return (
           <Link
             aria-current={isCurrent(pathname, href) ? "page" : undefined}
             className="staff-nav-link"
+            data-profile={icon === "profile" ? "true" : undefined}
             href={href}
             key={href}
           >

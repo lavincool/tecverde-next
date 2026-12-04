@@ -4,5 +4,5 @@ export const nav = {
   report: "Reportar",
   adopt: "Adopción",
   mine: "Mis reportes",
-  login: "Acceso del personal",
+  profile: "Perfil",
 } as const;

@@ -10,10 +10,12 @@ for (const width of [360, 768, 1280]) {
     await expect(page.getByRole("heading", { name: common.home.title })).toBeVisible();
 
     const navigation = page.getByRole("navigation", { name: nav.main });
+    await expect(page.locator(".public-header")).toHaveCount(0);
     await expect(navigation.getByRole("link", { name: nav.home })).toHaveAttribute(
       "aria-current",
       "page",
     );
+    await expect(navigation.getByRole("link", { name: nav.profile })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 
     await navigation.getByRole("link", { name: nav.report }).click();

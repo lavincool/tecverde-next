@@ -1,10 +1,8 @@
 import { Suspense } from "react";
 
 import { SkeletonCard } from "@/components/feedback/skeleton-card";
-import { Brand } from "@/components/layout/brand";
 import { StaffNavigation } from "@/components/layout/staff-navigation";
 import { SessionKeepAlive } from "@/features/staff/components/session-keep-alive";
-import { SignOut } from "@/features/staff/components/sign-out";
 import { common, dashboard } from "@/messages/es-MX";
 import { staffRoleLabels } from "@/messages/es-MX/enums";
 import { requireStaffPage } from "@/server/auth/guards";
@@ -37,7 +35,7 @@ function staffLinks(role: StaffRole): StaffNavigationLink[] {
     links.push({ href: "/dashboard/catalog", label: dashboard.nav.catalog, icon: "catalog" });
     links.push({ href: "/dashboard/staff", label: dashboard.nav.staff, icon: "staff" });
   }
-  links.push({ href: "/dashboard/settings", label: dashboard.nav.settings, icon: "settings" });
+  links.push({ href: "/dashboard/settings", label: dashboard.nav.profile, icon: "profile" });
   return links;
 }
 
@@ -51,13 +49,12 @@ async function DashboardFrame({ children }: { children: ReactNode }) {
       <a href="#main-content" className="skip-link">
         {common.skipLink}
       </a>
-      <header className="public-header">
-        <Brand />
-        <span className="hidden text-sm text-muted sm:inline">{staffRoleLabels[staff.role]}</span>
-        <SignOut />
-      </header>
       <div className="staff-shell">
-        <StaffNavigation label={dashboard.nav.label} links={links} />
+        <StaffNavigation
+          label={dashboard.nav.label}
+          links={links}
+          roleLabel={staffRoleLabels[staff.role]}
+        />
         <main id="main-content" tabIndex={-1} className="public-content">
           {children}
         </main>

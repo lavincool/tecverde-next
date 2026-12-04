@@ -30,7 +30,7 @@ export const dashboard = {
   nav: {
     label: "Navegación del personal",
     home: "Panel",
-    settings: "Configuración",
+    profile: "Perfil",
     staff: "Personal",
     reports: "Bandeja",
     adoption: "Adopción",
@@ -209,7 +209,11 @@ export const dashboard = {
     barLabel: (name: string, total: number) => `${name}: ${total} reportes`,
   },
   settings: {
-    title: "Configuración",
+    title: "Perfil y cuenta",
+    description: "Consulta los datos de tu cuenta, administra tu seguridad y cierra sesión.",
+    accountTitle: "Tu cuenta",
+    publicSite: "Ir al sitio público",
+    signingOut: "Cerrando sesión…",
     passwordTitle: "Cambiar contraseña",
     currentPassword: "Contraseña actual",
     updatePassword: "Actualizar contraseña",
