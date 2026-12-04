@@ -9,6 +9,7 @@ import { PhotoCarousel } from "@/features/adoption/components/photo-carousel";
 import { AdoptionRequestForm } from "@/features/adoption/components/request-form";
 import { ShareButton } from "@/features/adoption/components/share-button";
 import { getPublicPet } from "@/features/adoption/queries";
+import { baseOpenGraph } from "@/lib/metadata";
 import { navBack } from "@/lib/navigation";
 import { adoption, common } from "@/messages/es-MX";
 import {
@@ -32,7 +33,12 @@ export async function generateMetadata({ params }: PageProps<"/adopt/[slug]">): 
   return {
     title: pet.name,
     description: copy.shareText(pet.name),
-    openGraph: { title: pet.name, description: copy.shareText(pet.name), type: "article" },
+    openGraph: {
+      ...baseOpenGraph,
+      type: "article",
+      title: pet.name,
+      description: copy.shareText(pet.name),
+    },
   };
 }
 

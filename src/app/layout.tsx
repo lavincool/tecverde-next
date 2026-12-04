@@ -9,16 +9,21 @@ import { Suspense } from "react";
 
 import { ServiceWorker } from "@/components/layout/service-worker";
 import { AppThemeProvider } from "@/components/layout/theme-provider";
+import { baseOpenGraph } from "@/lib/metadata";
+import { siteOrigin } from "@/lib/site-url";
 import { common, seo } from "@/messages/es-MX";
 
 import type { Metadata, Viewport } from "next";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteOrigin()),
   title: { default: common.appName, template: `%s | ${common.appName}` },
   description: seo.description,
   applicationName: common.appName,
   appleWebApp: { capable: true, title: common.appName, statusBarStyle: "default" },
   formatDetection: { telephone: false },
+  openGraph: baseOpenGraph,
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
