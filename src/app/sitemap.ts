@@ -1,15 +1,10 @@
 import { getPublicPetSlugs } from "@/features/adoption/queries";
+import { siteOrigin } from "@/lib/site-url";
 
 import type { MetadataRoute } from "next";
 
-function origin() {
-  const configured = process.env.NEXT_PUBLIC_APP_URL;
-  if (configured) return configured.replace(/\/$/, "");
-  return process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000";
-}
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = origin();
+  const base = siteOrigin();
   const pets = await getPublicPetSlugs().catch(() => []);
   return [
     { url: `${base}/`, changeFrequency: "weekly", priority: 1 },

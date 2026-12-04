@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 
+import { LeafMark } from "@/components/brand/leaf-mark";
 import { getPublicPet } from "@/features/adoption/queries";
 import { adoption } from "@/messages/es-MX/adoption";
 import { common } from "@/messages/es-MX/common";
@@ -25,11 +26,15 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const pet = await getPublicPet(slug);
   const name = pet?.name ?? adoption.gallery.title;
   const accent = pet?.cover?.dominantColor ?? "#1f7a46";
-  const species = pet ? speciesLabels[pet.species] : "";
+  const species = pet
+    ? pet.species === "other"
+      ? (pet.speciesOther ?? speciesLabels.other)
+      : speciesLabels[pet.species]
+    : "";
 
   const styles = {
     root: { ...frame, background: `linear-gradient(135deg, #111 40%, ${accent})` },
-    brand: { display: "flex", color: "#8fe0ad", fontWeight: 700 },
+    brand: { display: "flex", alignItems: "center", gap: 14, color: "#8fe0ad", fontWeight: 700 },
     middle: { display: "flex", flexDirection: "column", gap: 16 },
     name: { display: "flex", fontSize: 108, fontWeight: 700, letterSpacing: -4 },
     line: { display: "flex", opacity: 0.85 },
@@ -38,7 +43,10 @@ export default async function Image({ params }: { params: Promise<{ slug: string
 
   return new ImageResponse(
     <div style={styles.root}>
-      <div style={styles.brand}>{common.appName}</div>
+      <div style={styles.brand}>
+        <LeafMark color="#8fe0ad" size={40} />
+        <div>{common.appName}</div>
+      </div>
       <div style={styles.middle}>
         <div style={styles.name}>{name}</div>
         <div style={styles.line}>
