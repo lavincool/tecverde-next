@@ -1,5 +1,5 @@
 export const emails = {
-  footer: "TecVerde · Tec campus Matamoros",
+  footer: "TecVerde · Tec Matamoros",
   automated: "Este mensaje se envió automáticamente. No respondas a este correo.",
   ignore: "Si no solicitaste este mensaje, puedes ignorarlo.",
   reportConfirm: {

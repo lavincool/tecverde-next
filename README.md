@@ -1,6 +1,6 @@
 # TecVerde
 
-Campus reporting and animal adoption for Tec campus Matamoros. The public interface uses Mexican Spanish. See [architecture](docs/architecture.md) for the application boundaries and technical decisions.
+Campus reporting and animal adoption for Tec Matamoros. The public interface uses Mexican Spanish. See [architecture](docs/architecture.md) for the application boundaries and technical decisions.
 
 ## Local setup
 

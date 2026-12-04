@@ -59,7 +59,7 @@ export const adoption = {
     area: "Dónde vive en el campus",
     areaUnknown: "Sin zona registrada",
     share: "Compartir",
-    shareText: (name: string) => `${name} busca hogar en el Tec campus Matamoros.`,
+    shareText: (name: string) => `${name} busca hogar en el Tec Matamoros.`,
     copied: "Enlace copiado",
     back: "Volver a la galería",
     adoptedNotice: "Este animal ya fue adoptado.",

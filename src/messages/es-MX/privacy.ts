@@ -8,7 +8,7 @@ export const privacy = {
   sections: [
     {
       heading: "Responsable",
-      body: "El Tec campus Matamoros es responsable del tratamiento de los datos personales que recabamos en TecVerde.",
+      body: "El Tec Matamoros es responsable del tratamiento de los datos personales que recabamos en TecVerde.",
     },
     {
       heading: "Datos que recabamos",

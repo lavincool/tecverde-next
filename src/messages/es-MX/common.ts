@@ -1,6 +1,6 @@
 export const common = {
   appName: "TecVerde",
-  campus: "Tec campus Matamoros",
+  campus: "Tec Matamoros",
   skipLink: "Saltar al contenido",
   goHome: "Volver al inicio",
   retry: "Intentar de nuevo",
@@ -89,7 +89,7 @@ export const common = {
   },
   footer: {
     label: "Enlaces del pie de página",
-    tagline: "Hecho para la comunidad del Tec campus Matamoros.",
+    tagline: "Hecho para la comunidad del Tec Matamoros.",
     privacy: "Aviso de privacidad",
     staff: "Acceso del personal",
   },
